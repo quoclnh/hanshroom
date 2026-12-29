@@ -7,20 +7,26 @@ test.describe('hanshroom Phase 1 PWA smoke & core flows', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { name: /Today's Learning Plan/i })).toBeVisible();
 
-    // Verify DueBadge indicator
-    await expect(page.locator('a[href="/practice"]')).toBeVisible();
+    // Verify DueBadge indicator on visible Practice nav link
+    await expect(page.getByRole('link', { name: /Practice/i })).toBeVisible();
 
     // Navigate to Settings and switch to Vietnamese
     await page.goto('/settings');
-    await page.getByRole('button', { name: 'Tiếng Việt' }).click();
-    await page.waitForTimeout(300);
+    await Promise.all([
+      page.waitForResponse((r) => r.url().includes('/api/v1/locale') && r.ok()),
+      page.getByRole('button', { name: 'Tiếng Việt' }).click(),
+    ]);
+    await expect(page.getByRole('heading', { name: /Cài đặt/i })).toBeVisible();
     await page.goto('/');
     await expect(page.getByRole('heading', { name: /Kế hoạch học hôm nay/i })).toBeVisible();
 
     // Switch back to English
     await page.goto('/settings');
-    await page.getByRole('button', { name: 'English' }).click();
-    await page.waitForTimeout(300);
+    await Promise.all([
+      page.waitForResponse((r) => r.url().includes('/api/v1/locale') && r.ok()),
+      page.getByRole('button', { name: 'English' }).click(),
+    ]);
+    await expect(page.getByRole('heading', { name: /Settings/i })).toBeVisible();
 
     // Discover excludes draft collection (INV-1)
     await page.goto('/discover');

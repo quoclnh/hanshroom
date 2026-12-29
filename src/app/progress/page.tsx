@@ -17,6 +17,7 @@ export default async function ProgressPage() {
       {/* 4 Independent Mastery Dimensions (INV-6, INV-7) */}
       <Card className="grid gap-4">
         <MasteryDimensionBar
+          controlledLabel={t('controlledBadge')}
           dimensions={[
             { label: t('dimRecognition'), score: 62 },
             { label: t('dimRecall'), score: 44 },

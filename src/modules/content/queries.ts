@@ -119,11 +119,21 @@ export function getFilteredSyntheticCatalog(
     collections: SYNTHETIC_TEST_SEED.collections.filter(
       (c) => c.status === 'published' && isDeliverableToLearner(c, contentMode)
     ),
-    vocabulary: SYNTHETIC_TEST_SEED.vocabulary.filter((v) =>
-      isDeliverableToLearner(v, contentMode)
-    ),
-    sentences: SYNTHETIC_TEST_SEED.sentences.filter((s) =>
-      isDeliverableToLearner(s, contentMode)
-    ),
+    vocabulary: SYNTHETIC_TEST_SEED.vocabulary
+      .filter((v) => isDeliverableToLearner(v, contentMode))
+      .map((v) => ({
+        ...v,
+        glosses: v.glosses.filter((g) =>
+          isDeliverableToLearner(g, contentMode)
+        ),
+      })),
+    sentences: SYNTHETIC_TEST_SEED.sentences
+      .filter((s) => isDeliverableToLearner(s, contentMode))
+      .map((s) => ({
+        ...s,
+        translations: s.translations.filter((t) =>
+          isDeliverableToLearner(t, contentMode)
+        ),
+      })),
   };
 }

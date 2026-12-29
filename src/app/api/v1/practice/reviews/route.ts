@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, gt, gte, lte, or } from 'drizzle-orm';
 import { getAuthenticatedUser } from '@/modules/auth/provider';
 import { getDb, isDatabaseConfigured } from '@/db';
 import {
@@ -8,8 +8,17 @@ import {
   fsrsCardStates,
   masteryStates,
   reviewLogs,
+  sentenceItems,
+  streakStates,
+  studySessions,
   userPreferences,
+  vocabularyItems,
 } from '@/db/schema';
+import {
+  buildSentenceVisibilityFilter,
+  buildVocabVisibilityFilter,
+} from '@/modules/content/queries';
+import { getAppContentMode } from '@/modules/content/schemas';
 import { scheduleNextFsrsState } from '@/modules/fsrs/engine';
 import {
   createInitialMasteryState,
@@ -17,10 +26,17 @@ import {
 } from '@/modules/mastery/projector';
 import {
   applyEventToDailyProgress,
+  applyQualifyingDayToStreak,
   createInitialDailyProgress,
   formatLocalDateInTimezone,
+  type StreakStateSnapshot,
 } from '@/modules/progress/engine';
 import { INITIAL_LEARNING_DEFAULTS } from '@/config/learning-defaults';
+
+function subtractDays(dateStr: string, days: number): string {
+  const ms = Date.parse(`${dateStr}T00:00:00Z`) - days * 24 * 60 * 60 * 1000;
+  return new Date(ms).toISOString().slice(0, 10);
+}
 
 const reviewEventSchema = z.object({
   eventId: z.string().uuid(),
@@ -53,6 +69,8 @@ export async function POST(request: Request) {
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+
+  const contentMode = getAppContentMode();
 
   const body = await request.json().catch(() => null);
   const parsed = reviewEventSchema.safeParse(body);
@@ -89,32 +107,87 @@ export async function POST(request: Request) {
   }
 
   const db = getDb();
-  const result = await db.transaction(async (tx) => {
-    // 1. Idempotency check (ADR-004)
-    const [existing] = await tx
-      .select({ id: reviewLogs.id })
-      .from(reviewLogs)
-      .where(and(eq(reviewLogs.id, input.eventId), eq(reviewLogs.userId, user.id)))
+
+  // Verify sessionId (if provided) exists and belongs to the authenticated user (INV-8)
+  if (input.sessionId != null) {
+    const [session] = await db
+      .select({ id: studySessions.id })
+      .from(studySessions)
+      .where(
+        and(
+          eq(studySessions.id, input.sessionId),
+          eq(studySessions.userId, user.id)
+        )
+      )
       .limit(1);
-
-    if (existing) {
-      return { deduplicated: true, eventId: input.eventId };
+    if (!session) {
+      return NextResponse.json({ error: 'Session not found' }, { status: 404 });
     }
+  }
 
-    // 2. Append immutable review log
-    await tx.insert(reviewLogs).values({
-      id: input.eventId,
-      userId: user.id,
-      itemType: input.itemType,
-      itemId: input.itemId,
-      sessionId: input.sessionId ?? null,
-      exerciseType: input.exerciseType,
-      isCorrect: input.isCorrect,
-      fsrsRating: input.fsrsRating ?? null,
-      responseMs: input.responseMs,
-      clientCreatedAt: occurredAt,
-      metadataJson: input.metadata ?? null,
-    });
+  // Verify target item exists and is deliverable under current content mode (INV-1, INV-4)
+  if (input.itemType === 'vocabulary') {
+    const [target] = await db
+      .select({ id: vocabularyItems.id })
+      .from(vocabularyItems)
+      .where(
+        and(
+          eq(vocabularyItems.id, input.itemId),
+          buildVocabVisibilityFilter(contentMode)
+        )
+      )
+      .limit(1);
+    if (!target) {
+      return NextResponse.json({ error: 'Item not found' }, { status: 404 });
+    }
+  } else {
+    const [target] = await db
+      .select({ id: sentenceItems.id })
+      .from(sentenceItems)
+      .where(
+        and(
+          eq(sentenceItems.id, input.itemId),
+          buildSentenceVisibilityFilter(contentMode)
+        )
+      )
+      .limit(1);
+    if (!target) {
+      return NextResponse.json({ error: 'Item not found' }, { status: 404 });
+    }
+  }
+
+  const result = await db.transaction(async (tx) => {
+    // 1. Atomic idempotent append-only review log insert (ADR-004)
+    const [inserted] = await tx
+      .insert(reviewLogs)
+      .values({
+        id: input.eventId,
+        userId: user.id,
+        itemType: input.itemType,
+        itemId: input.itemId,
+        sessionId: input.sessionId ?? null,
+        exerciseType: input.exerciseType,
+        isCorrect: input.isCorrect,
+        fsrsRating: input.fsrsRating ?? null,
+        responseMs: input.responseMs,
+        clientCreatedAt: occurredAt,
+        metadataJson: input.metadata ?? null,
+      })
+      .onConflictDoNothing({ target: reviewLogs.id })
+      .returning({ id: reviewLogs.id });
+
+    if (!inserted) {
+      const [existing] = await tx
+        .select({ id: reviewLogs.id, userId: reviewLogs.userId })
+        .from(reviewLogs)
+        .where(eq(reviewLogs.id, input.eventId))
+        .limit(1);
+
+      if (existing && existing.userId !== user.id) {
+        return { conflict: true as const };
+      }
+      return { deduplicated: true as const, eventId: input.eventId };
+    }
 
     // 3. Load user preferences (retention + timezone + daily goal)
     const [prefs] = await tx
@@ -129,20 +202,20 @@ export async function POST(request: Request) {
     const dailyMinutes = prefs?.dailyTimeMinutes ?? 15;
 
     // 4. Project FsrsCardState independently (INV-6)
+    const [currentFsrs] = await tx
+      .select()
+      .from(fsrsCardStates)
+      .where(
+        and(
+          eq(fsrsCardStates.userId, user.id),
+          eq(fsrsCardStates.itemType, input.itemType),
+          eq(fsrsCardStates.itemId, input.itemId)
+        )
+      )
+      .limit(1);
+
     let nextFsrs = null;
     if (input.fsrsRating != null) {
-      const [currentFsrs] = await tx
-        .select()
-        .from(fsrsCardStates)
-        .where(
-          and(
-            eq(fsrsCardStates.userId, user.id),
-            eq(fsrsCardStates.itemType, input.itemType),
-            eq(fsrsCardStates.itemId, input.itemId)
-          )
-        )
-        .limit(1);
-
       nextFsrs = scheduleNextFsrsState(
         currentFsrs ?? null,
         input.fsrsRating,
@@ -182,6 +255,8 @@ export async function POST(request: Request) {
       )
       .limit(1);
 
+    const confirmedRepCount = nextFsrs?.reps ?? currentFsrs?.reps ?? 0;
+
     const nextMastery = projectMasteryState(
       currentMastery
         ? {
@@ -193,7 +268,7 @@ export async function POST(request: Request) {
         exerciseType: input.exerciseType,
         isCorrect: input.isCorrect,
         occurredAt,
-        confirmedRepCount: nextFsrs?.reps ?? 0,
+        confirmedRepCount,
       }
     );
 
@@ -249,14 +324,75 @@ export async function POST(request: Request) {
         set: { ...nextDaily, updatedAt: new Date() },
       });
 
+    // 7. Update Flexible Streak state inside the same transaction (INV-10, arch-spine §3)
+    const windowStart = subtractDays(localDate, 6);
+    const activeDayRows = await tx
+      .select({ localDate: dailyProgress.localDate })
+      .from(dailyProgress)
+      .where(
+        and(
+          eq(dailyProgress.userId, user.id),
+          gte(dailyProgress.localDate, windowStart),
+          lte(dailyProgress.localDate, localDate),
+          or(gt(dailyProgress.learnCount, 0), gt(dailyProgress.practiceCount, 0))
+        )
+      );
+    const weeklyActiveDays = activeDayRows.length;
+
+    const [currentStreak] = await tx
+      .select()
+      .from(streakStates)
+      .where(eq(streakStates.userId, user.id))
+      .limit(1);
+
+    const baseStreak: StreakStateSnapshot = currentStreak
+      ? {
+          currentStreakDays: currentStreak.currentStreakDays,
+          longestStreakDays: currentStreak.longestStreakDays,
+          lastQualifyingDate: currentStreak.lastQualifyingDate,
+          weeklyActiveDays: currentStreak.weeklyActiveDays,
+          recoveryCreditsRemaining: currentStreak.recoveryCreditsRemaining,
+          status: currentStreak.status,
+        }
+      : {
+          currentStreakDays: 0,
+          longestStreakDays: 0,
+          lastQualifyingDate: null,
+          weeklyActiveDays: 0,
+          recoveryCreditsRemaining: 1,
+          status: 'active',
+        };
+
+    const nextStreak = applyQualifyingDayToStreak(baseStreak, localDate, {
+      isRestDay: false,
+      weeklyActiveDays,
+    });
+
+    await tx
+      .insert(streakStates)
+      .values({
+        userId: user.id,
+        ...nextStreak,
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: streakStates.userId,
+        set: { ...nextStreak, updatedAt: new Date() },
+      });
+
     return {
-      deduplicated: false,
+      deduplicated: false as const,
       eventId: input.eventId,
       fsrsState: nextFsrs,
       masteryState: nextMastery,
       dailyProgress: nextDaily,
+      streakState: nextStreak,
     };
   });
+
+  if ('conflict' in result && result.conflict) {
+    return NextResponse.json({ error: 'Event ID conflict' }, { status: 409 });
+  }
 
   return NextResponse.json(result);
 }

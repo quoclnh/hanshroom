@@ -27,11 +27,22 @@ export const contentModeSchema = z.enum(['private', 'public']);
 export type ContentMode = z.infer<typeof contentModeSchema>;
 
 /**
- * Defaults to 'private' during development. Public mode requires explicit
- * configuration after OQ-10 licensing checks are verified and approved.
+ * Defaults to 'private' when APP_CONTENT_MODE is unset or empty. Public mode
+ * requires explicit configuration after OQ-10 licensing checks are verified
+ * and approved. Fails closed by throwing on any invalid non-empty value.
  */
 export function getAppContentMode(): ContentMode {
-  return process.env.APP_CONTENT_MODE === 'public' ? 'public' : 'private';
+  const raw = process.env.APP_CONTENT_MODE;
+  if (raw === undefined || raw.trim() === '') {
+    return 'private';
+  }
+  const normalized = raw.trim();
+  if (normalized === 'private' || normalized === 'public') {
+    return normalized;
+  }
+  throw new Error(
+    `Invalid APP_CONTENT_MODE "${raw}". Expected "private" or "public" (fail-closed per INV-4).`
+  );
 }
 
 export const governanceSchema = z

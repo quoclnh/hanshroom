@@ -14,8 +14,31 @@ export function HomeClient() {
   const t = useTranslations('home');
   const tc = useTranslations('common');
   const [isRestDay, setIsRestDay] = useState(false);
+  const [restDayError, setRestDayError] = useState<string | null>(null);
 
   const targets = getRingTargetsForMinutes(15);
+
+  function handleToggleRestDay() {
+    const next = !isRestDay;
+    setRestDayError(null);
+    setIsRestDay(next);
+
+    // Best-effort persistence; ignore 401 in unauthenticated preview mode
+    fetch('/api/v1/progress/rest-day', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ isRestDay: next }),
+    })
+      .then((res) => {
+        if (res.status === 401 || res.ok) return;
+        setIsRestDay(!next);
+        setRestDayError(t('restDayError'));
+      })
+      .catch(() => {
+        setIsRestDay(!next);
+        setRestDayError(t('restDayError'));
+      });
+  }
 
   return (
     <div className="grid gap-5">
@@ -90,14 +113,25 @@ export function HomeClient() {
                 : t('weeklyConsistency', { active: 4 })}
             </p>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsRestDay((v) => !v)}
-            aria-pressed={isRestDay}
-          >
-            {isRestDay ? t('restDayActive') : t('takeRestDay')}
-          </Button>
+          <div className="grid gap-1.5">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleToggleRestDay}
+              aria-pressed={isRestDay}
+            >
+              {t('takeRestDay')}
+            </Button>
+            {restDayError && (
+              <p
+                role="status"
+                aria-live="polite"
+                className="text-xs text-[var(--status-warning)]"
+              >
+                {restDayError}
+              </p>
+            )}
+          </div>
         </Card>
       </div>
 

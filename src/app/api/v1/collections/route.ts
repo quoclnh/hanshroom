@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getAuthenticatedUser } from '@/modules/auth/provider';
 import { getDb, isDatabaseConfigured } from '@/db';
 import { collections } from '@/db/schema';
 import {
@@ -13,6 +14,13 @@ import { asc } from 'drizzle-orm';
  */
 export async function GET() {
   const contentMode = getAppContentMode();
+  if (contentMode === 'private') {
+    const user = await getAuthenticatedUser();
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+  }
+
   if (!isDatabaseConfigured()) {
     const catalog = getFilteredSyntheticCatalog(contentMode);
     return NextResponse.json({
