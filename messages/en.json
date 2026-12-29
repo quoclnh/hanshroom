@@ -1,0 +1,142 @@
+{
+  "app": {
+    "name": "hanshroom",
+    "tagline": "Taiwan Mandarin Mastery & Adaptive Learning"
+  },
+  "nav": {
+    "home": "Home",
+    "discover": "Discover",
+    "myLearning": "My Learning",
+    "practice": "Practice",
+    "progress": "Progress",
+    "settings": "Settings"
+  },
+  "common": {
+    "offlineBanner": "You are offline. Reconnect to save new reviews.",
+    "deferred": "Coming later",
+    "phase2": "Phase 2",
+    "phase3": "Phase 3",
+    "phase4": "Phase 4",
+    "loading": "Loading…",
+    "save": "Save",
+    "cancel": "Cancel",
+    "exit": "Exit",
+    "continue": "Continue",
+    "audioUnavailable": "Audio unavailable",
+    "playAudio": "Listen",
+    "slowAudio": "0.8×",
+    "showPinyin": "Show Pinyin",
+    "hidePinyin": "Hide Pinyin",
+    "dueCount": "{count, plural, =0 {All caught up} one {# item due} other {# items due}}"
+  },
+  "home": {
+    "title": "Today's Learning Plan",
+    "dueCardTitle": "Reviews Ready",
+    "startReview": "Start Review",
+    "browseCollections": "Explore Collections",
+    "ringsTitle": "Daily Learning Rings",
+    "ringLearn": "Learn",
+    "ringPractice": "Practice",
+    "ringRemember": "Remember",
+    "ringRememberNote": "Successful recalls only",
+    "streakTitle": "Flexible Streak",
+    "streakDays": "{count, plural, one {# day} other {# days}}",
+    "weeklyConsistency": "{active} / 7 active days this week",
+    "restDayActive": "Planned rest day — streak preserved",
+    "takeRestDay": "Take a rest day",
+    "explorerTeaserTitle": "Chinese Explorer",
+    "explorerTeaserBody": "Multi-stage proficiency journey inside Discover.",
+    "openDiscover": "Open Discover"
+  },
+  "discover": {
+    "title": "Discover",
+    "subtitle": "Published predefined collections for Taiwan Mandarin (Traditional Chinese + Pinyin).",
+    "addToLearning": "Add to My Learning",
+    "added": "In My Learning",
+    "startStudying": "Start Studying",
+    "explorerSectionTitle": "Chinese Explorer",
+    "explorerSectionDesc": "Five progressive stages unlocked by demonstrated mastery (arriving in Phase 3 inside Discover)."
+  },
+  "learning": {
+    "title": "My Learning",
+    "subtitle": "Your selected and studied predefined vocabulary and sentences.",
+    "vocabTab": "Vocabulary",
+    "sentencesTab": "Sentences",
+    "emptyTitle": "No items selected yet",
+    "emptyDesc": "Choose a published collection in Discover to begin learning.",
+    "miningDeferred": "Free-form Sentence Mining & personal notes arrive in Phase 4."
+  },
+  "study": {
+    "title": "Study Mode",
+    "markStudied": "Next / Mark Studied",
+    "completed": "Study session complete",
+    "exampleSentences": "Example Sentences",
+    "sinoVietnamese": "Sino-Vietnamese"
+  },
+  "practice": {
+    "title": "Practice & Review",
+    "subtitle": "Strengthen recall with FSRS scheduling and deterministic multi-modal exercises.",
+    "startSession": "Start Practice Session",
+    "modeRecognition": "Recognition",
+    "modeRecall": "Recall",
+    "modeContext": "Context",
+    "modeControlledCloze": "Controlled Production — Cloze",
+    "modeControlledReorder": "Controlled Production — Sentence Order",
+    "modeSelfGraded": "Self-Graded Recall",
+    "controlledCaveat": "Measured via cloze and sentence reconstruction. Open-ended writing evaluation is planned for a future phase.",
+    "checkAnswer": "Check Answer",
+    "correct": "Well recalled!",
+    "incorrect": "Not quite — keep practicing.",
+    "rateRecall": "How well did you remember this?",
+    "ratingAgain": "Again",
+    "ratingHard": "Hard",
+    "ratingGood": "Good",
+    "ratingEasy": "Easy",
+    "sessionDone": "Practice complete",
+    "challengesDeferred": "Micro-challenges (Phase 3) and Boss Battles (Phase 4) will live here."
+  },
+  "progress": {
+    "title": "Progress & Mastery",
+    "subtitle": "Four independent vocabulary mastery dimensions — never collapsed into a single opaque score.",
+    "dimRecognition": "Recognition",
+    "dimRecall": "Recall",
+    "dimContext": "Context",
+    "dimControlledProd": "Controlled Production",
+    "controlledHelper": "Does not measure open-ended sentence writing.",
+    "selfGradedLabel": "Self-graded recall (tracked separately)",
+    "stageEncountered": "Encountered",
+    "stageReliable": "Reliable",
+    "stageMastered": "Mastered",
+    "beforeAfterDeferred": "Before vs. After comparisons arrive in Phase 3."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Interface Language",
+    "dailyGoal": "Daily Time Commitment",
+    "learningFocus": "Learning Focus",
+    "focusBalanced": "Balanced",
+    "focusVocabulary": "Vocabulary-focused",
+    "focusReading": "Reading & sentences",
+    "focusListening": "Listening-focused",
+    "pinyinDefault": "Show Pinyin by default",
+    "theme": "Appearance",
+    "themeLight": "Warm Paper (Light)",
+    "themeDark": "Ink Charcoal (Dark)",
+    "exportData": "Export My Data (JSON)",
+    "signOut": "Sign Out",
+    "notificationsDeferred": "Custom reminders & notifications arrive in Phase 5."
+  },
+  "onboarding": {
+    "title": "Set up your daily Mandarin plan",
+    "subtitle": "You can adjust these preferences anytime in Settings.",
+    "finish": "Start Learning"
+  },
+  "auth": {
+    "signInTitle": "Sign in to hanshroom",
+    "signUpTitle": "Create your account",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign In",
+    "signUp": "Create Account"
+  }
+}

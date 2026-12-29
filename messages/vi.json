@@ -1,0 +1,142 @@
+{
+  "app": {
+    "name": "hanshroom",
+    "tagline": "Thành thạo tiếng Trung Đài Loan & Học tập thích ứng"
+  },
+  "nav": {
+    "home": "Trang chủ",
+    "discover": "Khám phá",
+    "myLearning": "Đang học",
+    "practice": "Luyện tập",
+    "progress": "Tiến độ",
+    "settings": "Cài đặt"
+  },
+  "common": {
+    "offlineBanner": "Bạn đang ngoại tuyến. Kết nối lại để lưu lượt ôn tập.",
+    "deferred": "Ra mắt sau",
+    "phase2": "Giai đoạn 2",
+    "phase3": "Giai đoạn 3",
+    "phase4": "Giai đoạn 4",
+    "loading": "Đang tải…",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "exit": "Thoát",
+    "continue": "Tiếp tục",
+    "audioUnavailable": "Chưa có âm thanh",
+    "playAudio": "Nghe",
+    "slowAudio": "0.8×",
+    "showPinyin": "Hiện Pinyin",
+    "hidePinyin": "Ẩn Pinyin",
+    "dueCount": "{count, plural, =0 {Đã ôn hết} other {# mục cần ôn}}"
+  },
+  "home": {
+    "title": "Kế hoạch học hôm nay",
+    "dueCardTitle": "Lượt ôn sẵn sàng",
+    "startReview": "Bắt đầu ôn tập",
+    "browseCollections": "Khám phá bộ từ vựng",
+    "ringsTitle": "Vòng học tập hằng ngày",
+    "ringLearn": "Học mới",
+    "ringPractice": "Luyện tập",
+    "ringRemember": "Ghi nhớ",
+    "ringRememberNote": "Chỉ tính các lần nhớ chính xác",
+    "streakTitle": "Chuỗi linh hoạt",
+    "streakDays": "{count} ngày",
+    "weeklyConsistency": "{active} / 7 ngày học trong tuần",
+    "restDayActive": "Ngày nghỉ chủ động — chuỗi được giữ nguyên",
+    "takeRestDay": "Đặt ngày nghỉ hôm nay",
+    "explorerTeaserTitle": "Hành trình tiếng Trung",
+    "explorerTeaserBody": "Lộ trình nhiều chặng bên trong mục Khám phá.",
+    "openDiscover": "Mở Khám phá"
+  },
+  "discover": {
+    "title": "Khám phá",
+    "subtitle": "Các bộ từ vựng đã kiểm duyệt cho tiếng Trung Đài Loan (Phồn thể + Pinyin).",
+    "addToLearning": "Thêm vào Đang học",
+    "added": "Đã thêm vào Đang học",
+    "startStudying": "Bắt đầu học",
+    "explorerSectionTitle": "Hành trình tiếng Trung",
+    "explorerSectionDesc": "Năm chặng mở khóa theo năng lực thực tế (dự kiến ra mắt ở Giai đoạn 3 trong Khám phá)."
+  },
+  "learning": {
+    "title": "Đang học",
+    "subtitle": "Từ vựng và câu mẫu có sẵn mà bạn đã chọn và đã học.",
+    "vocabTab": "Từ vựng",
+    "sentencesTab": "Câu mẫu",
+    "emptyTitle": "Chưa có mục nào được chọn",
+    "emptyDesc": "Hãy chọn một bộ sưu tập đã xuất bản trong mục Khám phá để bắt đầu.",
+    "miningDeferred": "Tính năng lưu câu tự do & ghi chú cá nhân sẽ có ở Giai đoạn 4."
+  },
+  "study": {
+    "title": "Chế độ học",
+    "markStudied": "Tiếp theo / Đánh dấu đã học",
+    "completed": "Hoàn thành phiên học",
+    "exampleSentences": "Câu ví dụ",
+    "sinoVietnamese": "Hán-Việt"
+  },
+  "practice": {
+    "title": "Luyện tập & Ôn tập",
+    "subtitle": "Củng cố trí nhớ với lịch ôn FSRS và các bài tập định tính tự động.",
+    "startSession": "Bắt đầu luyện tập",
+    "modeRecognition": "Nhận diện",
+    "modeRecall": "Gợi nhớ",
+    "modeContext": "Ngữ cảnh",
+    "modeControlledCloze": "Vận dụng có kiểm soát — Điền từ",
+    "modeControlledReorder": "Vận dụng có kiểm soát — Sắp xếp câu",
+    "modeSelfGraded": "Tự đánh giá gợi nhớ",
+    "controlledCaveat": "Đánh giá qua điền từ và sắp xếp câu. Chấm viết câu tự do sẽ có ở giai đoạn sau.",
+    "checkAnswer": "Kiểm tra",
+    "correct": "Ghi nhớ rất tốt!",
+    "incorrect": "Chưa chính xác — tiếp tục luyện tập nhé.",
+    "rateRecall": "Mức độ ghi nhớ của bạn?",
+    "ratingAgain": "Lại",
+    "ratingHard": "Khó",
+    "ratingGood": "Tốt",
+    "ratingEasy": "Dễ",
+    "sessionDone": "Hoàn thành luyện tập",
+    "challengesDeferred": "Thử thách nhỏ (Giai đoạn 3) và Boss Battle (Giai đoạn 4) sẽ xuất hiện tại đây."
+  },
+  "progress": {
+    "title": "Tiến độ & Thành thạo",
+    "subtitle": "Bốn chiều năng lực độc lập — không gộp thành một điểm số mơ hồ.",
+    "dimRecognition": "Nhận diện",
+    "dimRecall": "Gợi nhớ",
+    "dimContext": "Ngữ cảnh",
+    "dimControlledProd": "Vận dụng có kiểm soát",
+    "controlledHelper": "Không phản ánh năng lực viết câu tự do.",
+    "selfGradedLabel": "Tự đánh giá gợi nhớ (theo dõi riêng)",
+    "stageEncountered": "Đã gặp",
+    "stageReliable": "Vững chắc",
+    "stageMastered": "Thành thạo",
+    "beforeAfterDeferred": "So sánh Trước & Sau sẽ có ở Giai đoạn 3."
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "language": "Ngôn ngữ giao diện",
+    "dailyGoal": "Thời lượng học mỗi ngày",
+    "learningFocus": "Trọng tâm học tập",
+    "focusBalanced": "Cân bằng",
+    "focusVocabulary": "Tập trung từ vựng",
+    "focusReading": "Đọc hiểu & câu",
+    "focusListening": "Tập trung nghe",
+    "pinyinDefault": "Mặc định hiện Pinyin",
+    "theme": "Giao diện",
+    "themeLight": "Giấy ấm (Sáng)",
+    "themeDark": "Than mực (Tối)",
+    "exportData": "Xuất dữ liệu của tôi (JSON)",
+    "signOut": "Đăng xuất",
+    "notificationsDeferred": "Nhắc nhở & thông báo tùy chỉnh sẽ có ở Giai đoạn 5."
+  },
+  "onboarding": {
+    "title": "Thiết lập kế hoạch học tiếng Trung",
+    "subtitle": "Bạn có thể thay đổi các tùy chọn này bất cứ lúc nào trong Cài đặt.",
+    "finish": "Bắt đầu học"
+  },
+  "auth": {
+    "signInTitle": "Đăng nhập hanshroom",
+    "signUpTitle": "Tạo tài khoản mới",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "signIn": "Đăng nhập",
+    "signUp": "Tạo tài khoản"
+  }
+}

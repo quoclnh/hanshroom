@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest';
+import { getFilteredSyntheticCatalog } from '@/modules/content/queries';
+import { resolveAudioUrl } from '@/modules/content/audio';
+import { validateSeedBundle } from '../../tools/content-pipeline/cli';
+import { SYNTHETIC_TEST_SEED } from '@/modules/content/synthetic-fixture';
+
+describe('Content governance, provenance & audio isolation (E02, INV-1..INV-5)', () => {
+  it('excludes draft collections from learner catalog (INV-1)', () => {
+    const catalog = getFilteredSyntheticCatalog('private');
+    expect(catalog.collections.some((c) => c.reviewStatus !== 'published')).toBe(false);
+    expect(catalog.collections.some((c) => c.slug === 'internal-draft-sample')).toBe(false);
+  });
+
+  it('blocks ai_generated content from publishing without human review (INV-5)', () => {
+    const bad = {
+      ...SYNTHETIC_TEST_SEED,
+      sentences: [
+        {
+          traditional: '測試句子',
+          pinyin: 'cèshì jùzi',
+          grammarTags: [],
+          targetWords: [],
+          sourceAttribution: 'offline-ai',
+          sourceType: 'ai_generated' as const,
+          licenseStatus: 'original_public' as const,
+          reviewStatus: 'published' as const, // Missing reviewedBy / reviewedAt
+          translations: [
+            {
+              locale: 'en' as const,
+              translation: 'test sentence',
+              sourceAttribution: 'offline-ai',
+              sourceType: 'ai_generated' as const,
+              licenseStatus: 'original_public' as const,
+              reviewStatus: 'published' as const,
+              reviewedBy: 'human-reviewer',
+              reviewedAt: '2026-12-30T00:00:00Z',
+            },
+          ],
+        },
+      ],
+    };
+    const result = validateSeedBundle(bad);
+    expect(result.valid).toBe(false);
+    expect(result.errors.some((e) => e.includes('INV-5'))).toBe(true);
+  });
+
+  it('blocks private_only audio in public mode and signs only for auth in private mode (INV-4)', async () => {
+    const mockSigner = {
+      createSignedUrl: async (bucket: string, key: string) =>
+        `https://signed.local/${bucket}/${key}`,
+      getPublicUrl: (bucket: string, key: string) =>
+        `https://public.local/${bucket}/${key}`,
+    };
+    const privateAsset = {
+      id: 'a1',
+      storageBucket: 'private' as const,
+      storageKey: 'lesson1/hello.mp3',
+      reviewStatus: 'published' as const,
+      licenseStatus: 'private_only' as const,
+    };
+
+    expect(
+      await resolveAudioUrl(privateAsset, mockSigner, {
+        contentMode: 'public',
+        isAuthenticated: true,
+      })
+    ).toBeNull();
+
+    expect(
+      await resolveAudioUrl(privateAsset, mockSigner, {
+        contentMode: 'private',
+        isAuthenticated: false,
+      })
+    ).toBeNull();
+
+    expect(
+      await resolveAudioUrl(privateAsset, mockSigner, {
+        contentMode: 'private',
+        isAuthenticated: true,
+      })
+    ).toContain('signed.local');
+  });
+});

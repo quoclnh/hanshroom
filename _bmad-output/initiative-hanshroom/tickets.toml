@@ -1,0 +1,178 @@
+# hanshroom — Initiative & Epic Registry (Phases 1–5)
+# Single source of truth for epic status, refinement depth, and capability/OKR links.
+
+[initiative]
+id = "initiative-hanshroom"
+title = "hanshroom — Taiwan Mandarin Mastery & Adaptive Learning PWA"
+status = "planned-awaiting-approval"
+working_name = true
+source = "PRODUCT_SPEC.md"
+prd = "_bmad-output/initiative-hanshroom/prd-hanshroom.md"
+design = "_bmad-output/initiative-hanshroom/DESIGN.md"
+experience = "_bmad-output/initiative-hanshroom/EXPERIENCE.md"
+arch_spine = "_bmad-output/initiative-hanshroom/arch-spine-hanshroom.md"
+
+[[epics]]
+id = "E01"
+phase = 1
+priority = "P0"
+title = "Identity, Preferences & I18n PWA Shell"
+refined = true
+covers = ["CAP-1", "CAP-2"]
+okrs = ["OKR-4", "OKR-6"]
+invariants = ["INV-8", "INV-11"]
+depends_on = []
+
+[[epics]]
+id = "E02"
+phase = 1
+priority = "P0"
+title = "Content Governance & Authoring Pipeline"
+refined = true
+covers = ["CAP-3", "CAP-4"]
+okrs = ["OKR-3"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-12"]
+depends_on = ["E01"]
+
+[[epics]]
+id = "E03"
+phase = 1
+priority = "P0"
+title = "Curated Discovery & Study Mode"
+refined = true
+covers = ["CAP-5"]
+okrs = ["OKR-4", "OKR-6"]
+invariants = ["INV-1", "INV-4", "INV-8"]
+depends_on = ["E01", "E02"]
+
+[[epics]]
+id = "E04"
+phase = 1
+priority = "P0"
+title = "FSRS Spaced Repetition & Active Practice"
+refined = true
+covers = ["CAP-6", "CAP-7"]
+okrs = ["OKR-1", "OKR-2"]
+invariants = ["INV-6", "INV-7", "INV-8"]
+depends_on = ["E01", "E02", "E03"]
+
+[[epics]]
+id = "E05"
+phase = 1
+priority = "P0"
+title = "Multidimensional Mastery, Learning Rings & Flexible Streaks"
+refined = true
+covers = ["CAP-8", "CAP-9"]
+okrs = ["OKR-2", "OKR-4", "OKR-5"]
+invariants = ["INV-6", "INV-7", "INV-8", "INV-9", "INV-10"]
+depends_on = ["E04"]
+
+[[epics]]
+id = "E06"
+phase = 2
+priority = "P1"
+title = "Adaptive Daily Plan & Review Prioritization"
+refined = false
+covers = ["CAP-10"]
+okrs = ["OKR-1", "OKR-4"]
+depends_on = ["E04", "E05"]
+
+[[epics]]
+id = "E07"
+phase = 2
+priority = "P1"
+title = "Learning Intelligence & Expanded Analytics"
+refined = false
+covers = ["CAP-11", "CAP-12"]
+okrs = ["OKR-1", "OKR-2", "OKR-4", "OKR-5"]
+depends_on = ["E04", "E05", "E06"]
+
+[[epics]]
+id = "E08"
+phase = 3
+priority = "P2"
+title = "Micro-Challenges"
+refined = false
+covers = ["CAP-13"]
+okrs = ["OKR-5"]
+depends_on = ["E04", "E05"]
+
+[[epics]]
+id = "E09"
+phase = 3
+priority = "P2"
+title = "Chinese Explorer & Discovery Rewards"
+refined = false
+covers = ["CAP-14", "CAP-15"]
+okrs = ["OKR-2", "OKR-5"]
+depends_on = ["E03", "E05"]
+
+[[epics]]
+id = "E10"
+phase = 3
+priority = "P2"
+title = "Upcoming Reviews & Before/After Progress"
+refined = false
+covers = ["CAP-16", "CAP-17"]
+okrs = ["OKR-1", "OKR-2", "OKR-4", "OKR-5"]
+depends_on = ["E04", "E05"]
+
+[[epics]]
+id = "E11"
+phase = 4
+priority = "P3"
+title = "Boss Battles & Advanced Comprehension"
+refined = false
+covers = ["CAP-18"]
+okrs = ["OKR-1", "OKR-2"]
+depends_on = ["E04", "E05", "E09"]
+
+[[epics]]
+id = "E12"
+phase = 4
+priority = "P3"
+title = "Personal Dictionary, Sentence Mining & CRUD"
+refined = false
+covers = ["CAP-19"]
+okrs = ["OKR-2"]
+depends_on = ["E02", "E03", "E05"]
+
+[[epics]]
+id = "E13"
+phase = 4
+priority = "P3"
+title = "Deferred Economy (XP & Keys) & Runtime AI Assistance"
+refined = false
+covers = ["CAP-20", "CAP-21"]
+okrs = ["OKR-1", "OKR-2", "OKR-5"]
+depends_on = ["E02", "E05", "E07"]
+
+[[epics]]
+id = "E14"
+phase = 5
+priority = "P4"
+title = "Public-Release Content Pipeline & Offline Sync"
+refined = false
+covers = ["CAP-22", "CAP-23"]
+okrs = ["OKR-3", "OKR-6"]
+depends_on = ["E02", "E04"]
+
+[[epics]]
+id = "E15"
+phase = 5
+priority = "P4"
+title = "Optional Social & Community Learning"
+refined = false
+covers = ["CAP-24"]
+okrs = ["OKR-5"]
+depends_on = ["E01", "E05", "E08"]
+
+[[epics]]
+id = "E16"
+phase = 5
+priority = "P4"
+title = "Customizable Smart Notifications"
+refined = false
+covers = ["CAP-25"]
+okrs = ["OKR-5"]
+depends_on = ["E01", "E05"]

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect width="128" height="128" rx="28" fill="#1F6E6C"/>
+  <circle cx="64" cy="64" r="38" stroke="#FAF8F4" stroke-width="6" opacity="0.35"/>
+  <path d="M64 26 A38 38 0 0 1 102 64" stroke="#4FC0AC" stroke-width="8" stroke-linecap="round"/>
+  <text x="64" y="77" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="44" font-weight="600" fill="#FAF8F4">漢</text>
+</svg>
