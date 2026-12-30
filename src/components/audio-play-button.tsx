@@ -56,7 +56,7 @@ export function AudioPlayButton({
   if (!audioUrl || error) {
     return (
       <span
-        className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-dashed border-[var(--border-subtle)] px-3 text-xs text-[var(--text-muted)]"
+        className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-dashed border-[var(--border-subtle)] bg-[var(--surface-subtle)]/60 px-4 text-xs font-medium text-[var(--text-muted)]"
         aria-live="polite"
       >
         <VolumeX className="h-4 w-4" aria-hidden />

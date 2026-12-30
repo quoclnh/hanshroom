@@ -122,8 +122,8 @@
     "focusListening": "Listening-focused",
     "pinyinDefault": "Show Pinyin by default",
     "theme": "Appearance",
-    "themeLight": "Warm Paper (Light)",
-    "themeDark": "Ink Charcoal (Dark)",
+    "themeLight": "Pearl Light",
+    "themeDark": "Midnight Indigo",
     "exportData": "Export My Data (JSON)",
     "signOut": "Sign Out",
     "notificationsDeferred": "Custom reminders & notifications arrive in Phase 5."

@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, XCircle } from 'lucide-react';
 import { Card, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -82,6 +82,7 @@ export default function PracticeSessionPage() {
   const [done, setDone] = useState(false);
 
   const current = exercises[index];
+  const progressPct = Math.round(((index + 1) / Math.max(1, exercises.length)) * 100);
 
   const modeLabel = (type: ExercisePrompt['exerciseType']) => {
     switch (type) {
@@ -131,19 +132,20 @@ export default function PracticeSessionPage() {
 
   if (done || !current) {
     return (
-      <Card className="grid justify-items-center gap-5 py-14 text-center">
-        <CheckCircle2
-          className="h-10 w-10 text-[var(--status-success)]"
-          strokeWidth={1.75}
-          aria-hidden
-        />
-        <CardTitle className="text-xl">{t('sessionDone')}</CardTitle>
-        <p className="text-sm font-medium tabular-nums text-[var(--text-secondary)]">
+      <Card className="animate-rise grid justify-items-center gap-5 rounded-[2rem] py-14 text-center">
+        <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-[var(--pastel-mint)] text-[var(--status-success)]">
+          <CheckCircle2 className="h-9 w-9" strokeWidth={2} aria-hidden />
+        </span>
+        <CardTitle className="text-2xl">{t('sessionDone')}</CardTitle>
+        <p className="rounded-full bg-[var(--pastel-lavender)] px-5 py-1.5 text-lg font-extrabold tabular-nums text-[var(--accent-primary)]">
           {correctCount} / {exercises.length}
         </p>
-        <div className="flex flex-wrap justify-center gap-2.5 pt-2">
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
           <Button size="lg" asChild>
-            <Link href="/progress">{tc('continue')}</Link>
+            <Link href="/progress">
+              {tc('continue')}
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
           </Button>
           <Button size="lg" variant="outline" asChild>
             <Link href="/">{tc('exit')}</Link>
@@ -155,19 +157,30 @@ export default function PracticeSessionPage() {
 
   return (
     <div className="grid gap-6">
-      <div className="flex items-center justify-between gap-2">
+      {/* Crisp top progress bar */}
+      <div className="flex items-center justify-between gap-4">
         <Button variant="ghost" size="sm" asChild>
           <Link href="/practice">
-            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+            <ArrowLeft className="h-4 w-4" strokeWidth={2} aria-hidden />
             {tc('exit')}
           </Link>
         </Button>
-        <span className="text-xs font-medium tabular-nums text-[var(--text-muted)]">
-          {index + 1} / {exercises.length}
-        </span>
+
+        <div className="flex flex-1 items-center gap-3">
+          <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--surface-subtle)]">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#5240D4] to-[#6E56F0] transition-[width] duration-500 ease-out"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+          <span className="shrink-0 text-xs font-bold tabular-nums text-[var(--text-muted)]">
+            {index + 1} / {exercises.length}
+          </span>
+        </div>
       </div>
 
-      <Card className="grid gap-7 p-6 sm:p-8">
+      {/* Rounded-3xl Floating Exercise Card */}
+      <Card className="animate-rise grid gap-7 rounded-[2rem] bg-[var(--surface-card)]/90 p-6 shadow-[0_18px_48px_rgba(45,31,122,0.08)] sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-4">
           <Badge variant={current.isControlledProduction ? 'warning' : 'accent'}>
             {modeLabel(current.exerciseType)}
@@ -179,35 +192,72 @@ export default function PracticeSessionPage() {
           )}
         </div>
 
-        <div className="grid gap-2 py-4 text-center">
+        <div className="grid gap-2.5 py-4 text-center">
           <p
-            className="hanzi text-3xl font-medium leading-relaxed tracking-[0.04em] text-[var(--text-primary)] sm:text-4xl"
+            className="hanzi text-3xl font-semibold leading-relaxed tracking-[0.04em] text-[var(--text-primary)] sm:text-4xl"
             lang="zh-Hant-TW"
           >
             {current.prompt}
           </p>
           {current.promptSubtext && (
-            <p className="text-sm text-[var(--text-secondary)]">
+            <p className="text-sm font-medium text-[var(--text-secondary)]">
               {current.promptSubtext}
             </p>
           )}
         </div>
 
-        {/* Multiple choice (recognition / recall / context / controlled_cloze) */}
+        {/* Multiple choice with numbered option pills (1, 2, 3, 4) */}
         {current.options && (
-          <div className="grid gap-2.5">
-            {current.options.map((opt) => (
-              <Button
-                key={opt}
-                type="button"
-                variant={selected === opt ? 'default' : 'outline'}
-                className="justify-start px-4 text-left"
-                disabled={feedback !== null}
-                onClick={() => setSelected(opt)}
-              >
-                {opt}
-              </Button>
-            ))}
+          <div className="grid gap-3">
+            {current.options.map((opt, optIdx) => {
+              const isSelected = selected === opt;
+              const isExpected = opt === current.expectedAnswer;
+              const showRight = feedback !== null && isExpected;
+              const showWrong = feedback === false && isSelected && !isExpected;
+
+              let optionClasses =
+                'border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]/40 hover:bg-[var(--pastel-lavender)]/40';
+              let pillClasses =
+                'bg-[var(--surface-subtle)] text-[var(--text-secondary)]';
+
+              if (showRight) {
+                optionClasses =
+                  'border-[var(--status-success)] bg-[var(--pastel-mint)] text-[var(--status-success)]';
+                pillClasses = 'bg-[var(--status-success)] text-white';
+              } else if (showWrong) {
+                optionClasses =
+                  'border-[var(--status-error)] bg-[#FDECEF] text-[var(--status-error)] dark:bg-[#F47287]/18';
+                pillClasses = 'bg-[var(--status-error)] text-white';
+              } else if (isSelected) {
+                optionClasses =
+                  'border-[var(--accent-primary)] bg-[var(--pastel-lavender)] text-[var(--accent-primary)] shadow-[0_6px_16px_rgba(82,64,212,0.12)]';
+                pillClasses =
+                  'bg-gradient-to-br from-[#5240D4] to-[#6E56F0] text-white';
+              }
+
+              return (
+                <button
+                  key={opt}
+                  type="button"
+                  disabled={feedback !== null}
+                  onClick={() => setSelected(opt)}
+                  className={`press-spring flex min-h-[54px] w-full cursor-pointer items-center gap-3.5 rounded-2xl border-2 px-4 py-3 text-left text-sm font-semibold transition-all disabled:cursor-default ${optionClasses}`}
+                >
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums transition-colors ${pillClasses}`}
+                  >
+                    {optIdx + 1}
+                  </span>
+                  <span className="flex-1">{opt}</span>
+                  {showRight && (
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-[var(--status-success)]" aria-hidden />
+                  )}
+                  {showWrong && (
+                    <XCircle className="h-5 w-5 shrink-0 text-[var(--status-error)]" aria-hidden />
+                  )}
+                </button>
+              );
+            })}
           </div>
         )}
 
@@ -215,7 +265,7 @@ export default function PracticeSessionPage() {
         {current.scrambledTokens && (
           <div className="grid gap-4">
             <div
-              className="hanzi min-h-[56px] rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3.5 text-lg text-[var(--text-primary)]"
+              className="hanzi min-h-[60px] rounded-2xl border-2 border-dashed border-[var(--accent-primary)]/25 bg-[var(--pastel-lavender)]/35 p-4 text-lg font-medium text-[var(--text-primary)]"
               lang="zh-Hant-TW"
             >
               {orderedTokens.join(' ') || '…'}
@@ -255,6 +305,7 @@ export default function PracticeSessionPage() {
         {feedback === null ? (
           <Button
             size="lg"
+            className="w-full"
             onClick={handleCheck}
             disabled={
               current.exerciseType === 'controlled_reorder'
@@ -265,33 +316,58 @@ export default function PracticeSessionPage() {
             {t('checkAnswer')}
           </Button>
         ) : (
-          <div className="grid gap-4 border-t border-[var(--border-subtle)] pt-5" aria-live="polite">
-            <p
-              className={`text-sm font-medium ${
-                feedback
-                  ? 'text-[var(--status-success)]'
-                  : 'text-[var(--status-error)]'
-              }`}
-            >
-              {feedback ? t('correct') : t('incorrect')} —{' '}
-              <span className="hanzi" lang="zh-Hant-TW">
-                {current.expectedAnswer}
-              </span>
-            </p>
-            <p className="text-xs text-[var(--text-secondary)]">
+          <div
+            className="grid gap-4 rounded-2xl bg-[var(--surface-subtle)]/55 p-5"
+            aria-live="polite"
+          >
+            <div className="flex items-center gap-2.5">
+              {feedback ? (
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-[var(--status-success)]" aria-hidden />
+              ) : (
+                <XCircle className="h-5 w-5 shrink-0 text-[var(--status-error)]" aria-hidden />
+              )}
+              <p
+                className={`text-sm font-bold ${
+                  feedback
+                    ? 'text-[var(--status-success)]'
+                    : 'text-[var(--status-error)]'
+                }`}
+              >
+                {feedback ? t('correct') : t('incorrect')} —{' '}
+                <span className="hanzi" lang="zh-Hant-TW">
+                  {current.expectedAnswer}
+                </span>
+              </p>
+            </div>
+            <p className="text-xs font-medium text-[var(--text-secondary)]">
               {t('rateRecall')}
             </p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <Button variant="outline" size="sm" onClick={() => handleRate(1)}>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-[var(--status-error)]/30 text-[var(--status-error)] hover:bg-[#FDECEF]"
+                onClick={() => handleRate(1)}
+              >
                 {t('ratingAgain')}
               </Button>
-              <Button variant="outline" size="sm" onClick={() => handleRate(2)}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-[var(--status-warning)]/30 text-[var(--status-warning)] hover:bg-[var(--pastel-peach)]"
+                onClick={() => handleRate(2)}
+              >
                 {t('ratingHard')}
               </Button>
               <Button variant="default" size="sm" onClick={() => handleRate(3)}>
                 {t('ratingGood')}
               </Button>
-              <Button variant="secondary" size="sm" onClick={() => handleRate(4)}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-[var(--status-success)]/30 bg-[var(--pastel-mint)]/60 text-[var(--status-success)] hover:bg-[var(--pastel-mint)]"
+                onClick={() => handleRate(4)}
+              >
                 {t('ratingEasy')}
               </Button>
             </div>

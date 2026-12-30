@@ -7,7 +7,7 @@ import './globals.css';
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ['latin', 'vietnamese'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700', '800'],
   variable: '--font-be-vietnam',
   display: 'swap',
 });
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#1A5F5C',
+  themeColor: '#5240D4',
   width: 'device-width',
   initialScale: 1,
 };

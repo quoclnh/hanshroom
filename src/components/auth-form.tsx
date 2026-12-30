@@ -79,28 +79,28 @@ export function AuthForm() {
   }
 
   return (
-    <Card className="grid gap-6 p-7 sm:p-8">
+    <Card className="animate-rise grid gap-6 rounded-[2rem] p-7 sm:p-8">
       <div className="grid gap-1.5">
-        <CardTitle className="text-xl tracking-[-0.02em]">
+        <CardTitle className="text-2xl font-extrabold tracking-[-0.025em]">
           {mode === 'signIn' ? t('signInTitle') : t('signUpTitle')}
         </CardTitle>
         <CardDescription>{t('subtitle')}</CardDescription>
       </div>
 
-      {/* Mode toggle */}
+      {/* Pill mode toggle */}
       <div
         role="tablist"
         aria-label={mode === 'signIn' ? t('signInTitle') : t('signUpTitle')}
-        className="grid grid-cols-2 gap-1 rounded-lg bg-[var(--surface-subtle)] p-1"
+        className="grid grid-cols-2 gap-1 rounded-full bg-[var(--surface-subtle)] p-1"
       >
         <button
           type="button"
           role="tab"
           aria-selected={mode === 'signIn'}
           onClick={() => switchMode('signIn')}
-          className={`min-h-[44px] rounded-md px-3 text-sm font-medium transition-colors cursor-pointer ${
+          className={`min-h-[44px] cursor-pointer rounded-full px-3 text-sm font-semibold transition-all ${
             mode === 'signIn'
-              ? 'bg-[var(--surface-card)] text-[var(--text-primary)]'
+              ? 'bg-[var(--surface-card)] text-[var(--accent-primary)] shadow-sm'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
           }`}
         >
@@ -111,9 +111,9 @@ export function AuthForm() {
           role="tab"
           aria-selected={mode === 'signUp'}
           onClick={() => switchMode('signUp')}
-          className={`min-h-[44px] rounded-md px-3 text-sm font-medium transition-colors cursor-pointer ${
+          className={`min-h-[44px] cursor-pointer rounded-full px-3 text-sm font-semibold transition-all ${
             mode === 'signUp'
-              ? 'bg-[var(--surface-card)] text-[var(--text-primary)]'
+              ? 'bg-[var(--surface-card)] text-[var(--accent-primary)] shadow-sm'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
           }`}
         >
@@ -124,7 +124,7 @@ export function AuthForm() {
       {isNotConfigured && (
         <div
           role="alert"
-          className="rounded-lg border border-[var(--status-warning)]/35 bg-[var(--status-warning)]/10 p-3.5 text-sm text-[var(--text-primary)]"
+          className="rounded-2xl border border-[var(--status-warning)]/30 bg-[var(--pastel-peach)]/75 p-3.5 text-sm text-[var(--text-primary)]"
         >
           {t('notConfigured')}
         </div>
@@ -133,7 +133,7 @@ export function AuthForm() {
       {errorMessage && (
         <div
           role="alert"
-          className="rounded-lg border border-[var(--status-error)]/35 bg-[var(--status-error)]/10 p-3.5 text-sm text-[var(--text-primary)]"
+          className="rounded-2xl border border-[var(--status-error)]/30 bg-[#FDECEF] p-3.5 text-sm text-[var(--text-primary)] dark:bg-[#F47287]/18"
         >
           {errorMessage}
         </div>
@@ -143,7 +143,7 @@ export function AuthForm() {
         <div
           role="status"
           aria-live="polite"
-          className="rounded-lg border border-[var(--status-success)]/35 bg-[var(--status-success)]/10 p-3.5 text-sm text-[var(--text-primary)]"
+          className="rounded-2xl border border-[var(--status-success)]/30 bg-[var(--pastel-mint)]/75 p-3.5 text-sm text-[var(--text-primary)]"
         >
           {statusMessage}
         </div>
@@ -153,7 +153,7 @@ export function AuthForm() {
         <div className="grid gap-1.5">
           <label
             htmlFor="auth-email"
-            className="text-sm font-medium text-[var(--text-primary)]"
+            className="text-sm font-semibold text-[var(--text-primary)]"
           >
             {t('email')}
           </label>
@@ -167,14 +167,14 @@ export function AuthForm() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t('emailPlaceholder')}
             disabled={isSubmitting}
-            className="min-h-[44px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors hover:border-[var(--text-muted)]/50 disabled:opacity-50"
+            className="min-h-[46px] w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)]/90 px-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors hover:border-[var(--accent-primary)]/40 disabled:opacity-50"
           />
         </div>
 
         <div className="grid gap-1.5">
           <label
             htmlFor="auth-password"
-            className="text-sm font-medium text-[var(--text-primary)]"
+            className="text-sm font-semibold text-[var(--text-primary)]"
           >
             {t('password')}
           </label>
@@ -193,7 +193,7 @@ export function AuthForm() {
             aria-describedby={
               mode === 'signUp' ? 'auth-password-hint' : undefined
             }
-            className="min-h-[44px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors hover:border-[var(--text-muted)]/50 disabled:opacity-50"
+            className="min-h-[46px] w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)]/90 px-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors hover:border-[var(--accent-primary)]/40 disabled:opacity-50"
           />
           {mode === 'signUp' && (
             <p
