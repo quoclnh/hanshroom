@@ -22,6 +22,13 @@
       "when": 1798567100000,
       "tag": "0002_signup_trigger",
       "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798567200000,
+      "tag": "0003_storage_cascade_and_indexes",
+      "breakpoints": false
     }
   ]
 }

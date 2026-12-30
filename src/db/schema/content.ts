@@ -153,7 +153,10 @@ export const sentenceVocabularyLinks = pgTable(
     isTarget: boolean('is_target').notNull().default(true),
     tokenSpan: jsonb('token_span'),
   },
-  (table) => [primaryKey({ columns: [table.sentenceId, table.vocabularyId] })]
+  (table) => [
+    primaryKey({ columns: [table.sentenceId, table.vocabularyId] }),
+    index('sentence_vocab_links_vocab_idx').on(table.vocabularyId),
+  ]
 );
 
 export const collections = pgTable(

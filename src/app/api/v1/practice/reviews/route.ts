@@ -177,13 +177,15 @@ export async function POST(request: Request) {
       .returning({ id: reviewLogs.id });
 
     if (!inserted) {
-      const [existing] = await tx
-        .select({ id: reviewLogs.id, userId: reviewLogs.userId })
+      const [ownExisting] = await tx
+        .select({ id: reviewLogs.id })
         .from(reviewLogs)
-        .where(eq(reviewLogs.id, input.eventId))
+        .where(
+          and(eq(reviewLogs.id, input.eventId), eq(reviewLogs.userId, user.id))
+        )
         .limit(1);
 
-      if (existing && existing.userId !== user.id) {
+      if (!ownExisting) {
         return { conflict: true as const };
       }
       return { deduplicated: true as const, eventId: input.eventId };

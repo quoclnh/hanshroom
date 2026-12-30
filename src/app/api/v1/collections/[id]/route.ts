@@ -39,11 +39,9 @@ export async function GET(
   }
 
   const contentMode = getAppContentMode();
-  if (contentMode === 'private') {
-    const user = await getAuthenticatedUser();
-    if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   if (!isDatabaseConfigured()) {
