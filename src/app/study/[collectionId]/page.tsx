@@ -6,7 +6,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { Card, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { AudioPlayButton } from '@/components/audio-play-button';
 import { getFilteredSyntheticCatalog } from '@/modules/content/queries';
 
@@ -28,17 +27,18 @@ export default function StudyModePage() {
 
   if (done || !current) {
     return (
-      <Card className="grid justify-items-center gap-4 py-10 text-center">
+      <Card className="grid justify-items-center gap-5 py-14 text-center">
         <CheckCircle2
           className="h-10 w-10 text-[var(--status-success)]"
+          strokeWidth={1.75}
           aria-hidden
         />
-        <CardTitle>{t('completed')}</CardTitle>
-        <div className="flex gap-2">
-          <Button asChild>
+        <CardTitle className="text-xl">{t('completed')}</CardTitle>
+        <div className="flex flex-wrap justify-center gap-2.5 pt-2">
+          <Button size="lg" asChild>
             <Link href="/practice/session">{tc('continue')}</Link>
           </Button>
-          <Button variant="outline" asChild>
+          <Button size="lg" variant="outline" asChild>
             <Link href="/discover">{tc('exit')}</Link>
           </Button>
         </div>
@@ -47,36 +47,42 @@ export default function StudyModePage() {
   }
 
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-6">
       <div className="flex items-center justify-between gap-2">
         <Button variant="ghost" size="sm" asChild>
           <Link href="/discover">
-            <ArrowLeft className="h-4 w-4" aria-hidden />
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden />
             {tc('exit')}
           </Link>
         </Button>
-        <span className="text-xs font-medium tabular-nums text-[var(--text-secondary)]">
+        <span className="text-xs font-medium tabular-nums text-[var(--text-muted)]">
           {index + 1} / {items.length}
         </span>
       </div>
 
-      <Card className="grid justify-items-center gap-4 py-10 text-center">
-        <Badge variant="default">{current.partOfSpeech ?? 'word'}</Badge>
+      {/* Museum-grade calm flashcard on warm rice paper */}
+      <Card className="grid justify-items-center gap-5 px-6 py-14 text-center sm:px-10 sm:py-16">
+        <span className="text-xs font-medium tracking-[0.04em] text-[var(--text-muted)]">
+          {current.partOfSpeech ?? 'word'}
+        </span>
+
         <p
-          className="hanzi font-medium tracking-wider text-[var(--text-primary)]"
-          style={{ fontSize: 'clamp(2.5rem, 6vw, 4rem)', lineHeight: 1.25 }}
+          className="hanzi font-medium tracking-[0.08em] text-[var(--text-primary)]"
+          style={{ fontSize: 'clamp(3.25rem, 8vw, 5rem)', lineHeight: 1.2 }}
           lang="zh-Hant-TW"
         >
           {current.traditional}
         </p>
 
         {showPinyin && (
-          <p className="text-lg text-[var(--text-secondary)]">
+          <p className="text-lg tracking-[0.01em] text-[var(--text-secondary)]">
             {current.pinyin}
           </p>
         )}
 
-        <p className="text-xl font-medium text-[var(--text-primary)]">
+        <div className="my-1 h-px w-12 bg-[var(--border-subtle)]" aria-hidden />
+
+        <p className="text-xl font-medium tracking-[-0.01em] text-[var(--text-primary)]">
           {gloss?.meaning}
         </p>
 
@@ -86,7 +92,7 @@ export default function StudyModePage() {
           </p>
         )}
 
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
           <AudioPlayButton
             audioUrl={null}
             playLabel={tc('playAudio')}

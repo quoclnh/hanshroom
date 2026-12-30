@@ -12,7 +12,7 @@ function RingArc({
   radius,
   percent,
   color,
-  strokeWidth = 10,
+  strokeWidth = 9,
 }: {
   radius: number;
   percent: number;
@@ -23,18 +23,18 @@ function RingArc({
   const offset = circumference - (Math.min(100, percent) / 100) * circumference;
 
   return (
-    <g transform="rotate(-90 80 80)">
+    <g transform="rotate(-90 88 88)">
       <circle
-        cx="80"
-        cy="80"
+        cx="88"
+        cy="88"
         r={radius}
         fill="none"
         stroke="var(--surface-subtle)"
         strokeWidth={strokeWidth}
       />
       <circle
-        cx="80"
-        cy="80"
+        cx="88"
+        cy="88"
         r={radius}
         fill="none"
         stroke={color}
@@ -62,73 +62,97 @@ export function LearningRingGroup({
   const rememberPct = computeRingPercent(remember.current, remember.target);
 
   return (
-    <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
+    <div className="flex flex-col items-center gap-7 sm:flex-row sm:items-center">
       <svg
-        width="160"
-        height="160"
-        viewBox="0 0 160 160"
+        width="176"
+        height="176"
+        viewBox="0 0 176 176"
         role="img"
         aria-label={`${learn.label} ${learn.current}/${learn.target}, ${practice.label} ${practice.current}/${practice.target}, ${remember.label} ${remember.current}/${remember.target}`}
         className="shrink-0"
       >
-        <RingArc radius={64} percent={learnPct} color="var(--ring-learn)" />
+        <RingArc radius={72} percent={learnPct} color="var(--ring-learn)" />
         <RingArc
-          radius={48}
+          radius={54}
           percent={practicePct}
           color="var(--ring-practice)"
         />
         <RingArc
-          radius={32}
+          radius={36}
           percent={rememberPct}
           color="var(--ring-remember)"
         />
       </svg>
 
-      <div className="grid w-full gap-3">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+      <div className="w-full divide-y divide-[var(--border-subtle)]">
+        <div className="flex items-center justify-between gap-4 pb-3.5">
+          <div className="flex items-center gap-2.5">
             <span
-              className="h-3 w-3 rounded-full"
+              className="h-2.5 w-2.5 rounded-full shrink-0"
               style={{ backgroundColor: 'var(--ring-learn)' }}
               aria-hidden
             />
-            <span className="text-sm font-medium">{learn.label}</span>
+            <span className="text-sm font-medium text-[var(--text-primary)]">
+              {learn.label}
+            </span>
           </div>
           <span className="text-sm tabular-nums text-[var(--text-secondary)]">
-            {learn.current} / {learn.target} ({learnPct}%)
+            <span className="font-semibold text-[var(--text-primary)]">
+              {learn.current}
+            </span>
+            <span className="text-[var(--text-muted)]"> / {learn.target}</span>
+            <span className="ml-2 text-xs text-[var(--text-muted)]">
+              {learnPct}%
+            </span>
           </span>
         </div>
 
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-4 py-3.5">
+          <div className="flex items-center gap-2.5">
             <span
-              className="h-3 w-3 rounded-full"
+              className="h-2.5 w-2.5 rounded-full shrink-0"
               style={{ backgroundColor: 'var(--ring-practice)' }}
               aria-hidden
             />
-            <span className="text-sm font-medium">{practice.label}</span>
+            <span className="text-sm font-medium text-[var(--text-primary)]">
+              {practice.label}
+            </span>
           </div>
           <span className="text-sm tabular-nums text-[var(--text-secondary)]">
-            {practice.current} / {practice.target} ({practicePct}%)
+            <span className="font-semibold text-[var(--text-primary)]">
+              {practice.current}
+            </span>
+            <span className="text-[var(--text-muted)]"> / {practice.target}</span>
+            <span className="ml-2 text-xs text-[var(--text-muted)]">
+              {practicePct}%
+            </span>
           </span>
         </div>
 
-        <div className="flex flex-col gap-0.5">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
+        <div className="grid gap-1 pt-3.5">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2.5">
               <span
-                className="h-3 w-3 rounded-full"
+                className="h-2.5 w-2.5 rounded-full shrink-0"
                 style={{ backgroundColor: 'var(--ring-remember)' }}
                 aria-hidden
               />
-              <span className="text-sm font-medium">{remember.label}</span>
+              <span className="text-sm font-medium text-[var(--text-primary)]">
+                {remember.label}
+              </span>
             </div>
             <span className="text-sm tabular-nums text-[var(--text-secondary)]">
-              {remember.current} / {remember.target} ({rememberPct}%)
+              <span className="font-semibold text-[var(--text-primary)]">
+                {remember.current}
+              </span>
+              <span className="text-[var(--text-muted)]"> / {remember.target}</span>
+              <span className="ml-2 text-xs text-[var(--text-muted)]">
+                {rememberPct}%
+              </span>
             </span>
           </div>
           {remember.note && (
-            <p className="pl-5 text-xs text-[var(--text-muted)]">
+            <p className="pl-5 text-xs leading-relaxed text-[var(--text-muted)]">
               {remember.note}
             </p>
           )}

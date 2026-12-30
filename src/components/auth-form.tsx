@@ -79,9 +79,9 @@ export function AuthForm() {
   }
 
   return (
-    <Card className="grid gap-5">
+    <Card className="grid gap-6 p-7 sm:p-8">
       <div className="grid gap-1.5">
-        <CardTitle>
+        <CardTitle className="text-xl tracking-[-0.02em]">
           {mode === 'signIn' ? t('signInTitle') : t('signUpTitle')}
         </CardTitle>
         <CardDescription>{t('subtitle')}</CardDescription>
@@ -91,16 +91,16 @@ export function AuthForm() {
       <div
         role="tablist"
         aria-label={mode === 'signIn' ? t('signInTitle') : t('signUpTitle')}
-        className="grid grid-cols-2 gap-1 rounded-xl bg-[var(--surface-subtle)] p-1"
+        className="grid grid-cols-2 gap-1 rounded-lg bg-[var(--surface-subtle)] p-1"
       >
         <button
           type="button"
           role="tab"
           aria-selected={mode === 'signIn'}
           onClick={() => switchMode('signIn')}
-          className={`min-h-[44px] rounded-lg px-3 text-sm font-medium transition-colors ${
+          className={`min-h-[44px] rounded-md px-3 text-sm font-medium transition-colors cursor-pointer ${
             mode === 'signIn'
-              ? 'bg-[var(--surface-card)] text-[var(--text-primary)] shadow-xs'
+              ? 'bg-[var(--surface-card)] text-[var(--text-primary)]'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
           }`}
         >
@@ -111,9 +111,9 @@ export function AuthForm() {
           role="tab"
           aria-selected={mode === 'signUp'}
           onClick={() => switchMode('signUp')}
-          className={`min-h-[44px] rounded-lg px-3 text-sm font-medium transition-colors ${
+          className={`min-h-[44px] rounded-md px-3 text-sm font-medium transition-colors cursor-pointer ${
             mode === 'signUp'
-              ? 'bg-[var(--surface-card)] text-[var(--text-primary)] shadow-xs'
+              ? 'bg-[var(--surface-card)] text-[var(--text-primary)]'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
           }`}
         >
@@ -124,7 +124,7 @@ export function AuthForm() {
       {isNotConfigured && (
         <div
           role="alert"
-          className="rounded-xl border border-[var(--status-warning)]/40 bg-[var(--status-warning)]/10 p-3 text-sm text-[var(--text-primary)]"
+          className="rounded-lg border border-[var(--status-warning)]/35 bg-[var(--status-warning)]/10 p-3.5 text-sm text-[var(--text-primary)]"
         >
           {t('notConfigured')}
         </div>
@@ -133,7 +133,7 @@ export function AuthForm() {
       {errorMessage && (
         <div
           role="alert"
-          className="rounded-xl border border-[var(--status-error)]/40 bg-[var(--status-error)]/10 p-3 text-sm text-[var(--text-primary)]"
+          className="rounded-lg border border-[var(--status-error)]/35 bg-[var(--status-error)]/10 p-3.5 text-sm text-[var(--text-primary)]"
         >
           {errorMessage}
         </div>
@@ -143,7 +143,7 @@ export function AuthForm() {
         <div
           role="status"
           aria-live="polite"
-          className="rounded-xl border border-[var(--status-success)]/40 bg-[var(--status-success)]/10 p-3 text-sm text-[var(--text-primary)]"
+          className="rounded-lg border border-[var(--status-success)]/35 bg-[var(--status-success)]/10 p-3.5 text-sm text-[var(--text-primary)]"
         >
           {statusMessage}
         </div>
@@ -167,7 +167,7 @@ export function AuthForm() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t('emailPlaceholder')}
             disabled={isSubmitting}
-            className="min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] disabled:opacity-50"
+            className="min-h-[44px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors hover:border-[var(--text-muted)]/50 disabled:opacity-50"
           />
         </div>
 
@@ -193,7 +193,7 @@ export function AuthForm() {
             aria-describedby={
               mode === 'signUp' ? 'auth-password-hint' : undefined
             }
-            className="min-h-[44px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] disabled:opacity-50"
+            className="min-h-[44px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors hover:border-[var(--text-muted)]/50 disabled:opacity-50"
           />
           {mode === 'signUp' && (
             <p
@@ -209,7 +209,7 @@ export function AuthForm() {
           type="submit"
           size="lg"
           disabled={isSubmitting || !email.trim() || !password}
-          className="mt-1 w-full"
+          className="mt-2 w-full"
         >
           {isSubmitting
             ? t('submitting')

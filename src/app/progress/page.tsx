@@ -1,5 +1,4 @@
 import { getTranslations } from 'next-intl/server';
-import { Card, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { MasteryDimensionBar } from '@/components/mastery-dimension-bar';
 
@@ -8,14 +7,46 @@ export default async function ProgressPage() {
   const tc = await getTranslations('common');
 
   return (
-    <div className="grid gap-6">
-      <div className="grid gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
-        <p className="text-sm text-[var(--text-secondary)]">{t('subtitle')}</p>
-      </div>
+    <div className="grid gap-10">
+      <header className="grid gap-1.5 border-b border-[var(--border-subtle)] pb-6">
+        <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.025em] text-[var(--text-primary)]">
+          {t('title')}
+        </h1>
+        <p className="max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
+          {t('subtitle')}
+        </p>
+      </header>
+
+      {/* Stage counts in a clean horizontal hairline ledger row */}
+      <section className="grid grid-cols-3 divide-x divide-[var(--border-subtle)] border-b border-[var(--border-subtle)] pb-8">
+        <div className="pr-4 sm:pr-6">
+          <p className="text-xs font-medium text-[var(--text-muted)]">
+            {t('stageEncountered')}
+          </p>
+          <p className="mt-2 text-3xl font-semibold tracking-[-0.03em] tabular-nums text-[var(--text-primary)] sm:text-4xl">
+            4
+          </p>
+        </div>
+        <div className="px-4 sm:px-6">
+          <p className="text-xs font-medium text-[var(--text-muted)]">
+            {t('stageReliable')}
+          </p>
+          <p className="mt-2 text-3xl font-semibold tracking-[-0.03em] tabular-nums text-[var(--text-primary)] sm:text-4xl">
+            1
+          </p>
+        </div>
+        <div className="pl-4 sm:pl-6">
+          <p className="text-xs font-medium text-[var(--text-muted)]">
+            {t('stageMastered')}
+          </p>
+          <p className="mt-2 text-3xl font-semibold tracking-[-0.03em] tabular-nums text-[var(--text-primary)] sm:text-4xl">
+            0
+          </p>
+        </div>
+      </section>
 
       {/* 4 Independent Mastery Dimensions (INV-6, INV-7) */}
-      <Card className="grid gap-4">
+      <section className="grid gap-5">
         <MasteryDimensionBar
           controlledLabel={t('controlledBadge')}
           dimensions={[
@@ -33,27 +64,14 @@ export default async function ProgressPage() {
         <p className="text-xs text-[var(--text-muted)]">
           {t('selfGradedLabel')}: 0 / 0
         </p>
-      </Card>
+      </section>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card>
-          <CardDescription>{t('stageEncountered')}</CardDescription>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">4</p>
-        </Card>
-        <Card>
-          <CardDescription>{t('stageReliable')}</CardDescription>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">1</p>
-        </Card>
-        <Card>
-          <CardDescription>{t('stageMastered')}</CardDescription>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">0</p>
-        </Card>
-      </div>
-
-      <Card className="flex items-center justify-between gap-3 border-dashed">
-        <CardDescription>{t('beforeAfterDeferred')}</CardDescription>
+      <section className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-[var(--border-subtle)] pt-6">
+        <p className="text-sm text-[var(--text-secondary)]">
+          {t('beforeAfterDeferred')}
+        </p>
         <Badge variant="deferred">{tc('phase3')}</Badge>
-      </Card>
+      </section>
     </div>
   );
 }

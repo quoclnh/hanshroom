@@ -4,7 +4,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium tracking-[-0.01em] transition-colors cursor-pointer disabled:pointer-events-none disabled:opacity-45',
   {
     variants: {
       variant: {
@@ -13,14 +13,14 @@ const buttonVariants = cva(
         secondary:
           'bg-[var(--surface-subtle)] text-[var(--text-primary)] hover:bg-[var(--border-subtle)]',
         outline:
-          'border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]',
+          'border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] hover:border-[var(--text-muted)]/40',
         ghost:
           'text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)]',
       },
       size: {
         default: 'px-4 py-2',
-        sm: 'min-h-[36px] px-3 text-xs',
-        lg: 'min-h-[48px] px-6 text-base',
+        sm: 'min-h-[44px] px-3.5 text-xs',
+        lg: 'min-h-[48px] px-6 text-[15px]',
         icon: 'h-11 w-11 px-0',
       },
     },

@@ -131,20 +131,21 @@ export default function PracticeSessionPage() {
 
   if (done || !current) {
     return (
-      <Card className="grid justify-items-center gap-4 py-10 text-center">
+      <Card className="grid justify-items-center gap-5 py-14 text-center">
         <CheckCircle2
           className="h-10 w-10 text-[var(--status-success)]"
+          strokeWidth={1.75}
           aria-hidden
         />
-        <CardTitle>{t('sessionDone')}</CardTitle>
-        <p className="text-sm tabular-nums text-[var(--text-secondary)]">
+        <CardTitle className="text-xl">{t('sessionDone')}</CardTitle>
+        <p className="text-sm font-medium tabular-nums text-[var(--text-secondary)]">
           {correctCount} / {exercises.length}
         </p>
-        <div className="flex gap-2">
-          <Button asChild>
+        <div className="flex flex-wrap justify-center gap-2.5 pt-2">
+          <Button size="lg" asChild>
             <Link href="/progress">{tc('continue')}</Link>
           </Button>
-          <Button variant="outline" asChild>
+          <Button size="lg" variant="outline" asChild>
             <Link href="/">{tc('exit')}</Link>
           </Button>
         </div>
@@ -153,21 +154,21 @@ export default function PracticeSessionPage() {
   }
 
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-6">
       <div className="flex items-center justify-between gap-2">
         <Button variant="ghost" size="sm" asChild>
           <Link href="/practice">
-            <ArrowLeft className="h-4 w-4" aria-hidden />
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden />
             {tc('exit')}
           </Link>
         </Button>
-        <span className="text-xs font-medium tabular-nums text-[var(--text-secondary)]">
+        <span className="text-xs font-medium tabular-nums text-[var(--text-muted)]">
           {index + 1} / {exercises.length}
         </span>
       </div>
 
-      <Card className="grid gap-5">
-        <div className="flex flex-wrap items-center gap-2">
+      <Card className="grid gap-7 p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-4">
           <Badge variant={current.isControlledProduction ? 'warning' : 'accent'}>
             {modeLabel(current.exerciseType)}
           </Badge>
@@ -178,9 +179,9 @@ export default function PracticeSessionPage() {
           )}
         </div>
 
-        <div className="grid gap-1 text-center">
+        <div className="grid gap-2 py-4 text-center">
           <p
-            className="hanzi text-3xl font-medium leading-relaxed text-[var(--text-primary)]"
+            className="hanzi text-3xl font-medium leading-relaxed tracking-[0.04em] text-[var(--text-primary)] sm:text-4xl"
             lang="zh-Hant-TW"
           >
             {current.prompt}
@@ -194,13 +195,13 @@ export default function PracticeSessionPage() {
 
         {/* Multiple choice (recognition / recall / context / controlled_cloze) */}
         {current.options && (
-          <div className="grid gap-2">
+          <div className="grid gap-2.5">
             {current.options.map((opt) => (
               <Button
                 key={opt}
                 type="button"
                 variant={selected === opt ? 'default' : 'outline'}
-                className="justify-start text-left"
+                className="justify-start px-4 text-left"
                 disabled={feedback !== null}
                 onClick={() => setSelected(opt)}
               >
@@ -212,8 +213,11 @@ export default function PracticeSessionPage() {
 
         {/* Token reorder (controlled_reorder) */}
         {current.scrambledTokens && (
-          <div className="grid gap-3">
-            <div className="min-h-[52px] rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3 text-lg hanzi" lang="zh-Hant-TW">
+          <div className="grid gap-4">
+            <div
+              className="hanzi min-h-[56px] rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3.5 text-lg text-[var(--text-primary)]"
+              lang="zh-Hant-TW"
+            >
               {orderedTokens.join(' ') || '…'}
             </div>
             <div className="flex flex-wrap gap-2">
@@ -250,6 +254,7 @@ export default function PracticeSessionPage() {
 
         {feedback === null ? (
           <Button
+            size="lg"
             onClick={handleCheck}
             disabled={
               current.exerciseType === 'controlled_reorder'
@@ -260,7 +265,7 @@ export default function PracticeSessionPage() {
             {t('checkAnswer')}
           </Button>
         ) : (
-          <div className="grid gap-3" aria-live="polite">
+          <div className="grid gap-4 border-t border-[var(--border-subtle)] pt-5" aria-live="polite">
             <p
               className={`text-sm font-medium ${
                 feedback
@@ -276,7 +281,7 @@ export default function PracticeSessionPage() {
             <p className="text-xs text-[var(--text-secondary)]">
               {t('rateRecall')}
             </p>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               <Button variant="outline" size="sm" onClick={() => handleRate(1)}>
                 {t('ratingAgain')}
               </Button>

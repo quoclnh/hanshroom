@@ -24,14 +24,14 @@ export function MasteryDimensionBar({
   const baseId = useId();
 
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-5">
       {dimensions.map((dim, index) => {
         const safeScore = Math.min(100, Math.max(0, dim.score));
         const helperId = dim.helperText ? `${baseId}-helper-${index}` : undefined;
 
         return (
-          <div key={dim.label} className="grid gap-1">
-            <div className="flex items-center justify-between gap-2">
+          <div key={dim.label} className="grid gap-2">
+            <div className="flex items-baseline justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-medium text-[var(--text-primary)]">
                   {dim.label}
@@ -40,12 +40,12 @@ export function MasteryDimensionBar({
                   <Badge variant="warning">{controlledLabel}</Badge>
                 )}
               </div>
-              <span className="text-sm tabular-nums text-[var(--text-secondary)]">
+              <span className="text-sm font-semibold tabular-nums text-[var(--text-primary)]">
                 {safeScore}%
               </span>
             </div>
             <div
-              className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]"
+              className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]"
               role="progressbar"
               aria-valuenow={safeScore}
               aria-valuemin={0}
@@ -54,7 +54,7 @@ export function MasteryDimensionBar({
               aria-describedby={helperId}
             >
               <div
-                className="h-full rounded-full transition-[width] duration-300"
+                className="h-full rounded-full transition-[width] duration-300 ease-out"
                 style={{
                   width: `${safeScore}%`,
                   backgroundColor: dim.isControlled
@@ -64,7 +64,10 @@ export function MasteryDimensionBar({
               />
             </div>
             {dim.helperText && (
-              <p id={helperId} className="text-xs text-[var(--text-muted)]">
+              <p
+                id={helperId}
+                className="text-xs leading-relaxed text-[var(--text-muted)]"
+              >
                 {dim.helperText}
               </p>
             )}
