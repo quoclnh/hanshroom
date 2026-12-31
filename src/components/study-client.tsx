@@ -134,6 +134,11 @@ export function StudyClient({
                     >
                       {ex.traditional}
                     </p>
+                    {showPinyin && ex.pinyin && (
+                      <p className="mt-0.5 text-xs font-medium text-[var(--accent-primary)]">
+                        {ex.pinyin}
+                      </p>
+                    )}
                     <p className="mt-1 text-xs text-[var(--text-secondary)]">
                       {locale === 'vi'
                         ? ex.translationVi || ex.translationEn
@@ -157,6 +162,12 @@ export function StudyClient({
               >
                 {currentSentence.traditional}
               </p>
+
+              {currentSentence.pinyin && (
+                <p className="relative z-10 rounded-full bg-[var(--surface-subtle)] px-4 py-1 text-sm font-medium text-[var(--accent-primary)]">
+                  {currentSentence.pinyin}
+                </p>
+              )}
 
               <p className="relative z-10 text-base text-[var(--text-secondary)]">
                 {locale === 'vi'

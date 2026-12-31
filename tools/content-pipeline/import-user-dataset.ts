@@ -10,7 +10,26 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import postgres from 'postgres';
+import { pinyin as toPinyin } from 'pinyin-pro';
+import * as OpenCC from 'opencc-js';
 import { z } from 'zod';
+
+const toTaiwanTraditional = OpenCC.Converter({ from: 'cn', to: 'tw' });
+
+export function convertToTraditionalTW(text: string): string {
+  return toTaiwanTraditional(text);
+}
+
+export function generateSentencePinyin(sentence: string): string {
+  return toPinyin(sentence, {
+    toneType: 'symbol',
+    nonZh: 'consecutive',
+    v: true,
+  })
+    .replace(/\s+([，。！？；：、,.!?;:）])/g, '$1')
+    .replace(/([（])\s+/g, '$1')
+    .trim();
+}
 
 const SOURCE_ATTRIBUTION = 'user-compiled-dataset';
 const REVIEWED_BY = 'dataset-owner';
@@ -29,6 +48,7 @@ export interface ParsedVocabRow {
   examples: {
     sentenceId: string;
     text: string;
+    pinyin: string;
     translationEn: string;
     translationVi: string;
   }[];
@@ -38,7 +58,12 @@ export interface ParsedGrammarEntry {
   category: string;
   pattern: string;
   explanationVi: string;
-  examples: { sentenceId: string; text: string; translationVi: string }[];
+  examples: {
+    sentenceId: string;
+    text: string;
+    pinyin: string;
+    translationVi: string;
+  }[];
 }
 
 const grammarFileSchema = z.object({
@@ -174,9 +199,11 @@ export function loadUserDataset(rootDir: string = process.cwd()): {
     const pairCount = Math.min(exLines.length, enExLines.length);
     const examples = [];
     for (let i = 0; i < pairCount; i++) {
+      const sentenceText = exLines[i]!;
       examples.push({
         sentenceId: deterministicUuid('vocab-ex', `${vocabId}:${i}`),
-        text: exLines[i]!,
+        text: sentenceText,
+        pinyin: generateSentencePinyin(sentenceText),
         translationEn: enExLines[i]!,
         translationVi: viExLines[i] ?? '',
       });
@@ -202,13 +229,17 @@ export function loadUserDataset(rootDir: string = process.cwd()): {
   );
   const grammar: ParsedGrammarEntry[] = parsedGrammar.grammar.map((g, gi) => ({
     category: g.cat,
-    pattern: g.f,
+    pattern: convertToTraditionalTW(g.f),
     explanationVi: g.vi,
-    examples: g.ex.map(([zh, vi], ei) => ({
-      sentenceId: deterministicUuid('grammar-ex', `${gi}:${g.f}:${ei}`),
-      text: zh,
-      translationVi: vi,
-    })),
+    examples: g.ex.map(([zh, vi], ei) => {
+      const tradText = convertToTraditionalTW(zh);
+      return {
+        sentenceId: deterministicUuid('grammar-ex', `${gi}:${g.f}:${ei}`),
+        text: tradText,
+        pinyin: generateSentencePinyin(tradText),
+        translationVi: vi,
+      };
+    }),
   }));
 
   return { vocab, grammar };
@@ -390,6 +421,7 @@ async function applyToDatabase(
       targetWord: string;
       level: string;
       text: string;
+      pinyin: string;
       translationEn: string;
       translationVi: string;
     }[] = [];
@@ -401,6 +433,7 @@ async function applyToDatabase(
           targetWord: v.traditional,
           level: v.level,
           text: ex.text,
+          pinyin: ex.pinyin,
           translationEn: ex.translationEn,
           translationVi: ex.translationVi,
         });
@@ -414,7 +447,7 @@ async function applyToDatabase(
           batch.map((s) => ({
             id: s.sentenceId,
             traditional: s.text,
-            pinyin: '',
+            pinyin: s.pinyin,
             difficulty_level: s.level,
             topic: 'vocab-example',
             grammar_tags: [],
@@ -426,7 +459,9 @@ async function applyToDatabase(
             reviewed_at: now,
           }))
         )}
-        ON CONFLICT (id) DO NOTHING
+        ON CONFLICT (id) DO UPDATE SET
+          pinyin = EXCLUDED.pinyin,
+          updated_at = NOW()
       `;
 
       const translationRows = batch.flatMap((s) => {
@@ -488,6 +523,7 @@ async function applyToDatabase(
         category: g.category,
         explanationVi: g.explanationVi,
         text: ex.text,
+        pinyin: ex.pinyin,
         translationVi: ex.translationVi,
         sortOrder: ei,
       }))
@@ -499,7 +535,7 @@ async function applyToDatabase(
           grammarRows.map((g) => ({
             id: g.id,
             traditional: g.text,
-            pinyin: '',
+            pinyin: g.pinyin,
             difficulty_level: 'L2',
             topic: g.category,
             grammar_tags: [g.pattern],
@@ -511,7 +547,11 @@ async function applyToDatabase(
             reviewed_at: now,
           }))
         )}
-        ON CONFLICT (id) DO NOTHING
+        ON CONFLICT (id) DO UPDATE SET
+          traditional = EXCLUDED.traditional,
+          pinyin = EXCLUDED.pinyin,
+          grammar_tags = EXCLUDED.grammar_tags,
+          updated_at = NOW()
       `;
 
       await sql`

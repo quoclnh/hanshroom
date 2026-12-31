@@ -42,6 +42,7 @@ export interface CatalogVocabCard {
   examples: {
     id: string;
     traditional: string;
+    pinyin: string;
     translationEn: string;
     translationVi: string;
   }[];
@@ -179,6 +180,7 @@ export async function loadStudyVocabForCollection(
         examples: synth.sentences.slice(0, 1).map((s) => ({
           id: s.id ?? s.traditional,
           traditional: s.traditional,
+          pinyin: s.pinyin,
           translationEn:
             s.translations.find((t) => t.locale === 'en')?.translation ?? '',
           translationVi:
@@ -308,6 +310,7 @@ export async function loadStudyVocabForCollection(
                 .select({
                   id: sentenceItems.id,
                   traditional: sentenceItems.traditional,
+                  pinyin: sentenceItems.pinyin,
                 })
                 .from(sentenceItems)
                 .where(
@@ -360,6 +363,7 @@ export async function loadStudyVocabForCollection(
             return {
               id: s.id,
               traditional: s.traditional,
+              pinyin: s.pinyin,
               translationEn: tr.en,
               translationVi: tr.vi,
             };

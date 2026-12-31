@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  convertToTraditionalTW,
+  generateSentencePinyin,
   parseCsv,
   parseLevel,
 } from '../../tools/content-pipeline/import-user-dataset';
@@ -25,5 +27,16 @@ describe('User dataset importer parser (vocabulary.csv & grammar.json)', () => {
     expect(parseLevel('2（7-9）')).toBe('L2');
     expect(parseLevel('3（5）')).toBe('L3');
     expect(parseLevel('4（7-9）')).toBe('L4');
+  });
+
+  it('converts Simplified grammar examples to Traditional Taiwan Chinese and generates Pinyin', () => {
+    const trad = convertToTraditionalTW('他不但会说汉语，而且说得很流利。');
+    expect(trad).toContain('會說漢語');
+    expect(trad).toContain('流利');
+
+    const py = generateSentencePinyin(trad);
+    expect(py.toLowerCase()).toContain('hàn');
+    expect(py.toLowerCase()).toContain('liú');
+    expect(py).not.toMatch(/\s[，。]/);
   });
 });
