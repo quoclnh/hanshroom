@@ -25,7 +25,13 @@ export interface ParsedVocabRow {
   partOfSpeech: string | null;
   sinoVietnamese: string | null;
   translationVi: string;
-  examples: { sentenceId: string; text: string; translationEn: string }[];
+  translationEn: string;
+  examples: {
+    sentenceId: string;
+    text: string;
+    translationEn: string;
+    translationVi: string;
+  }[];
 }
 
 export interface ParsedGrammarEntry {
@@ -145,24 +151,34 @@ export function loadUserDataset(rootDir: string = process.cwd()): {
     const partOfSpeech = (row['Part of speech'] ?? '').trim() || null;
     const sinoVietnamese = (row['Sino-Vietnamese'] ?? '').trim() || null;
     const translationVi = (row['Translation'] ?? '').trim();
+    const translationEn = (row['English translation'] ?? '').trim();
 
     const exLines = (row['Examples'] ?? '')
       .split(/\r?\n/)
       .map((l) => l.trim())
       .filter(Boolean);
-    const trLines = (row['Example translations'] ?? '')
+    const enExLines = (
+      row['English translations'] ??
+      row['Example translations'] ??
+      ''
+    )
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const viExLines = (row['Vietnamese translations'] ?? '')
       .split(/\r?\n/)
       .map((l) => l.trim())
       .filter(Boolean);
 
     const vocabId = deterministicUuid('vocab', `${no}:${traditional}:${pinyin}`);
-    const pairCount = Math.min(exLines.length, trLines.length);
+    const pairCount = Math.min(exLines.length, enExLines.length);
     const examples = [];
     for (let i = 0; i < pairCount; i++) {
       examples.push({
         sentenceId: deterministicUuid('vocab-ex', `${vocabId}:${i}`),
         text: exLines[i]!,
-        translationEn: trLines[i]!,
+        translationEn: enExLines[i]!,
+        translationVi: viExLines[i] ?? '',
       });
     }
 
@@ -176,6 +192,7 @@ export function loadUserDataset(rootDir: string = process.cwd()): {
       partOfSpeech,
       sinoVietnamese,
       translationVi,
+      translationEn,
       examples,
     };
   });
@@ -314,22 +331,44 @@ async function applyToDatabase(
         ON CONFLICT (id) DO NOTHING
       `;
 
-      const glossRows = batch.map((v) => ({
-        id: deterministicUuid('gloss-vi', v.id),
-        vocabulary_id: v.id,
-        locale: 'vi',
-        meaning: v.translationVi,
-        sino_vietnamese: v.sinoVietnamese,
-        source_attribution: SOURCE_ATTRIBUTION,
-        source_type: 'original',
-        license_status: 'private_only',
-        review_status: 'published',
-        reviewed_by: REVIEWED_BY,
-        reviewed_at: now,
-      }));
+      const glossRows = batch.flatMap((v) => {
+        const rows = [
+          {
+            id: deterministicUuid('gloss-vi', v.id),
+            vocabulary_id: v.id,
+            locale: 'vi',
+            meaning: v.translationVi,
+            sino_vietnamese: v.sinoVietnamese,
+            source_attribution: SOURCE_ATTRIBUTION,
+            source_type: 'original',
+            license_status: 'private_only',
+            review_status: 'published',
+            reviewed_by: REVIEWED_BY,
+            reviewed_at: now,
+          },
+        ];
+        if (v.translationEn) {
+          rows.push({
+            id: deterministicUuid('gloss-en', v.id),
+            vocabulary_id: v.id,
+            locale: 'en',
+            meaning: v.translationEn,
+            sino_vietnamese: null,
+            source_attribution: SOURCE_ATTRIBUTION,
+            source_type: 'original',
+            license_status: 'private_only',
+            review_status: 'published',
+            reviewed_by: REVIEWED_BY,
+            reviewed_at: now,
+          });
+        }
+        return rows;
+      });
       await sql`
         INSERT INTO public.vocabulary_glosses ${sql(glossRows)}
-        ON CONFLICT (id) DO NOTHING
+        ON CONFLICT (id) DO UPDATE SET
+          meaning = EXCLUDED.meaning,
+          updated_at = NOW()
       `;
 
       const colItemRows = batch.map((v, idx) => ({
@@ -344,7 +383,7 @@ async function applyToDatabase(
       `;
     }
 
-    // 3. Batch insert vocabulary example sentences + EN translations + links
+    // 3. Batch insert vocabulary example sentences + EN & VI translations + links
     const allVocabSentences: {
       sentenceId: string;
       vocabId: string;
@@ -352,6 +391,7 @@ async function applyToDatabase(
       level: string;
       text: string;
       translationEn: string;
+      translationVi: string;
     }[] = [];
     for (const v of vocab) {
       for (const ex of v.examples) {
@@ -362,6 +402,7 @@ async function applyToDatabase(
           level: v.level,
           text: ex.text,
           translationEn: ex.translationEn,
+          translationVi: ex.translationVi,
         });
       }
     }
@@ -388,9 +429,9 @@ async function applyToDatabase(
         ON CONFLICT (id) DO NOTHING
       `;
 
-      await sql`
-        INSERT INTO public.sentence_translations ${sql(
-          batch.map((s) => ({
+      const translationRows = batch.flatMap((s) => {
+        const rows = [
+          {
             id: deterministicUuid('sent-tr-en', s.sentenceId),
             sentence_id: s.sentenceId,
             locale: 'en',
@@ -401,9 +442,29 @@ async function applyToDatabase(
             review_status: 'published',
             reviewed_by: REVIEWED_BY,
             reviewed_at: now,
-          }))
-        )}
-        ON CONFLICT (id) DO NOTHING
+          },
+        ];
+        if (s.translationVi) {
+          rows.push({
+            id: deterministicUuid('sent-tr-vi', s.sentenceId),
+            sentence_id: s.sentenceId,
+            locale: 'vi',
+            translation: s.translationVi,
+            source_attribution: SOURCE_ATTRIBUTION,
+            source_type: 'original',
+            license_status: 'private_only',
+            review_status: 'published',
+            reviewed_by: REVIEWED_BY,
+            reviewed_at: now,
+          });
+        }
+        return rows;
+      });
+      await sql`
+        INSERT INTO public.sentence_translations ${sql(translationRows)}
+        ON CONFLICT (id) DO UPDATE SET
+          translation = EXCLUDED.translation,
+          updated_at = NOW()
       `;
 
       await sql`
