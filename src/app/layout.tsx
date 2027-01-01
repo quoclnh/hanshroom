@@ -31,6 +31,10 @@ export const metadata: Metadata = {
   description:
     'Learn Taiwan Mandarin (Traditional Chinese + Pinyin) with FSRS spaced repetition, four-dimension mastery, and adaptive daily plans.',
   manifest: '/manifest.webmanifest',
+  icons: {
+    icon: '/logo.png',
+    apple: '/logo.png',
+  },
 };
 
 export const viewport: Viewport = {

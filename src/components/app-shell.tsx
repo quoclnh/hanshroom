@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import {
   BarChart3,
@@ -81,12 +82,14 @@ export function AppShell({
           href="/"
           className="press-spring mb-10 flex items-center gap-3 rounded-2xl px-2 py-1 focus-visible:rounded-2xl"
         >
-          <span
-            className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#5240D4] to-[#6E56F0] text-[18px] font-bold text-white shadow-[0_6px_18px_rgba(82,64,212,0.30)] hanzi"
-            lang="zh-Hant-TW"
-          >
-            漢
-          </span>
+          <Image
+            src="/logo.png"
+            alt="hanshroom"
+            width={40}
+            height={40}
+            priority
+            className="h-10 w-10 rounded-2xl object-cover shadow-[0_6px_18px_rgba(82,64,212,0.22)]"
+          />
           <span className="text-[18px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)]">
             hanshroom
           </span>
@@ -146,12 +149,14 @@ export function AppShell({
         {/* Sticky Frosted Mobile Header */}
         <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[var(--border-glass)] bg-[var(--surface-glass-strong)] px-4 py-2.5 backdrop-blur-xl md:hidden">
           <Link href="/" className="flex items-center gap-2.5">
-            <span
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#5240D4] to-[#6E56F0] text-base font-bold text-white shadow-[0_4px_12px_rgba(82,64,212,0.28)] hanzi"
-              lang="zh-Hant-TW"
-            >
-              漢
-            </span>
+            <Image
+              src="/logo.png"
+              alt="hanshroom"
+              width={36}
+              height={36}
+              priority
+              className="h-9 w-9 rounded-xl object-cover shadow-[0_4px_12px_rgba(82,64,212,0.22)]"
+            />
             <span className="text-[17px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)]">
               hanshroom
             </span>

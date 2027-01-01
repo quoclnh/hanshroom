@@ -20,12 +20,66 @@ export function convertToTraditionalTW(text: string): string {
   return toTaiwanTraditional(text);
 }
 
+const zhWordSegmenter = new Intl.Segmenter('zh-Hant-TW', {
+  granularity: 'word',
+});
+
+/**
+ * Generates tone-marked Pinyin grouped by natural compound words using
+ * full-sentence context for polyphones + Taiwan Mandarin word segmentation.
+ */
 export function generateSentencePinyin(sentence: string): string {
-  return toPinyin(sentence, {
+  const charPinyins = toPinyin(sentence, {
+    type: 'array',
     toneType: 'symbol',
     nonZh: 'consecutive',
     v: true,
-  })
+  });
+
+  // Fallback check: map each character index from the original sentence
+  const isSingleCharAligned = charPinyins.length === sentence.length;
+  if (!isSingleCharAligned) {
+    // Non-Zh consecutive tokens change array length; segment each word directly
+    const parts: string[] = [];
+    for (const { segment, isWordLike } of zhWordSegmenter.segment(sentence)) {
+      const trimmed = segment.trim();
+      if (!trimmed) continue;
+      if (!isWordLike) {
+        parts.push(trimmed);
+        continue;
+      }
+      const wordPy = toPinyin(trimmed, {
+        toneType: 'symbol',
+        nonZh: 'consecutive',
+        v: true,
+        separator: '',
+      }).trim();
+      if (wordPy) parts.push(wordPy);
+    }
+    return parts
+      .join(' ')
+      .replace(/\s+([，。！？；：、,.!?;:）])/g, '$1')
+      .replace(/([（])\s+/g, '$1')
+      .trim();
+  }
+
+  const parts: string[] = [];
+  for (const { segment, index, isWordLike } of zhWordSegmenter.segment(sentence)) {
+    const trimmed = segment.trim();
+    if (!trimmed) continue;
+    if (!isWordLike) {
+      parts.push(trimmed);
+      continue;
+    }
+    const wordPy = charPinyins
+      .slice(index, index + segment.length)
+      .join('')
+      .trim();
+    if (wordPy) parts.push(wordPy);
+  }
+
+  return parts
+    .join(' ')
     .replace(/\s+([，。！？；：、,.!?;:）])/g, '$1')
     .replace(/([（])\s+/g, '$1')
     .trim();

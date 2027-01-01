@@ -102,16 +102,16 @@ export function StudyClient({
                 aria-checked={showPinyin}
                 aria-label={showPinyin ? tc('hidePinyin') : tc('showPinyin')}
                 onClick={() => setShowPinyin((v) => !v)}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
                   showPinyin
                     ? 'bg-[var(--accent-primary)]'
-                    : 'bg-[var(--border-subtle)] dark:bg-white/20'
+                    : 'bg-[#C9C4DC] dark:bg-white/25'
                 }`}
               >
                 <span
                   aria-hidden="true"
-                  className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
-                    showPinyin ? 'translate-x-5' : 'translate-x-0'
+                  className={`pointer-events-none absolute top-1/2 left-[3px] h-[18px] w-[18px] -translate-y-1/2 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                    showPinyin ? 'translate-x-[20px]' : 'translate-x-0'
                   }`}
                 />
               </button>
@@ -177,7 +177,7 @@ export function StudyClient({
                 ).map((ex) => (
                   <div
                     key={ex.id}
-                    className="flex items-start justify-between gap-3 rounded-2xl bg-[var(--surface-subtle)]/80 px-4 py-3.5"
+                    className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--surface-subtle)]/80 px-4 py-3.5"
                   >
                     <div className="min-w-0">
                       <p

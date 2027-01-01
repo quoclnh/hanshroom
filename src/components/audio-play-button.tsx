@@ -252,10 +252,10 @@ export function AudioPlayButton({
         onClick={() => void play(0.8, false)}
         aria-label={slowLabel}
         title={slowLabel}
-        className={`press-spring flex ${btnSize} shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-white/80 text-[var(--text-secondary)] transition-colors hover:bg-[var(--pastel-lavender)] hover:text-[var(--accent-primary)] dark:bg-white/10`}
+        className={`press-spring flex ${btnSize} shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-white text-[var(--accent-primary)] shadow-sm transition-colors hover:bg-[var(--pastel-lavender)] dark:bg-white/10`}
       >
         <Snail
-          className={`${iconSize} ${playingMode === 'slow' ? 'text-[var(--accent-primary)] animate-pulse' : ''}`}
+          className={`${iconSize} ${playingMode === 'slow' ? 'animate-pulse' : ''}`}
           aria-hidden
         />
       </button>
