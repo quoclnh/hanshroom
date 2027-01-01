@@ -138,7 +138,7 @@ describe('API authorization & fail-closed guards (E01, E04, INV-1, INV-8)', () =
     }
   });
 
-  it('returns controlled_only productionScopeNote and 4 mastery dimensions from authenticated /api/v1/dashboard/today (INV-6, INV-7)', async () => {
+  it('returns 503 on /api/v1/dashboard/today when database is not configured (no synthetic fallback)', async () => {
     setAuthProviderForTesting({
       getCurrentUser: async () => ({
         id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
@@ -147,21 +147,7 @@ describe('API authorization & fail-closed guards (E01, E04, INV-1, INV-8)', () =
     });
 
     const res = await getDashboardToday();
-    expect(res.status).toBe(200);
-    const data = await res.json();
-    expect(data.masterySummary.productionScopeNote).toBe('controlled_only');
-    expect(Object.keys(data.masterySummary.dimensions).sort()).toEqual([
-      'contextAvg',
-      'controlledProductionAvg',
-      'recallAvg',
-      'recognitionAvg',
-    ]);
-    expect(typeof data.masterySummary.dimensions.recognitionAvg).toBe('number');
-    expect(typeof data.masterySummary.dimensions.recallAvg).toBe('number');
-    expect(typeof data.masterySummary.dimensions.contextAvg).toBe('number');
-    expect(typeof data.masterySummary.dimensions.controlledProductionAvg).toBe(
-      'number'
-    );
+    expect(res.status).toBe(503);
   });
 
   it('scopes export payload strictly to the authenticated user_id', async () => {
@@ -179,7 +165,7 @@ describe('API authorization & fail-closed guards (E01, E04, INV-1, INV-8)', () =
     expect(data.schemaVersion).toBe(1);
   });
 
-  it('returns only published collections from /api/v1/collections when authenticated (INV-1)', async () => {
+  it('returns 503 on /api/v1/collections when database is not configured (no synthetic fallback)', async () => {
     setAuthProviderForTesting({
       getCurrentUser: async () => ({
         id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
@@ -188,14 +174,7 @@ describe('API authorization & fail-closed guards (E01, E04, INV-1, INV-8)', () =
     });
 
     const res = await getCollections();
-    expect(res.status).toBe(200);
-    const data = await res.json();
-    expect(
-      data.collections.every(
-        (c: { reviewStatus: string; status: string }) =>
-          c.reviewStatus === 'published' && c.status === 'published'
-      )
-    ).toBe(true);
+    expect(res.status).toBe(503);
   });
 
   it('preserves streak status as rest_day on authenticated POST /api/v1/progress/rest-day (INV-10)', async () => {
@@ -262,7 +241,7 @@ describe('API authorization & fail-closed guards (E01, E04, INV-1, INV-8)', () =
     expect(data.streakState.lastQualifyingDate).toBeNull();
   });
 
-  it('returns 200 for published slug and 404 for draft slug on /api/v1/collections/[id] when authenticated (INV-1)', async () => {
+  it('returns 503 on /api/v1/collections/[id] when database is not configured (no synthetic fallback)', async () => {
     setAuthProviderForTesting({
       getCurrentUser: async () => ({
         id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
@@ -270,19 +249,10 @@ describe('API authorization & fail-closed guards (E01, E04, INV-1, INV-8)', () =
       }),
     });
 
-    const publishedRes = await getCollectionById(
+    const res = await getCollectionById(
       new Request('http://localhost/api/v1/collections/starter-greetings-original'),
       { params: Promise.resolve({ id: 'starter-greetings-original' }) }
     );
-    expect(publishedRes.status).toBe(200);
-    const publishedData = await publishedRes.json();
-    expect(publishedData.collection.slug).toBe('starter-greetings-original');
-    expect(publishedData.collection.reviewStatus).toBe('published');
-
-    const draftRes = await getCollectionById(
-      new Request('http://localhost/api/v1/collections/internal-draft-sample'),
-      { params: Promise.resolve({ id: 'internal-draft-sample' }) }
-    );
-    expect(draftRes.status).toBe(404);
+    expect(res.status).toBe(503);
   });
 });

@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { getFilteredSyntheticCatalog } from '@/modules/content/queries';
 import { resolveAudioUrl } from '@/modules/content/audio';
-import { getAppContentMode } from '@/modules/content/schemas';
+import {
+  getAppContentMode,
+  isDeliverableToLearner,
+} from '@/modules/content/schemas';
 import { validateSeedBundle } from '../../tools/content-pipeline/cli';
-import { SYNTHETIC_TEST_SEED } from '@/modules/content/synthetic-fixture';
+import { SYNTHETIC_TEST_SEED } from '../fixtures/synthetic-fixture';
 
 const originalAppContentMode = process.env.APP_CONTENT_MODE;
 
@@ -17,9 +19,11 @@ afterEach(() => {
 
 describe('Content governance, provenance & audio isolation (E02, INV-1..INV-5)', () => {
   it('excludes draft collections from learner catalog (INV-1)', () => {
-    const catalog = getFilteredSyntheticCatalog('private');
-    expect(catalog.collections.some((c) => c.reviewStatus !== 'published')).toBe(false);
-    expect(catalog.collections.some((c) => c.slug === 'internal-draft-sample')).toBe(false);
+    const visibleCollections = SYNTHETIC_TEST_SEED.collections.filter(
+      (c) => c.status === 'published' && isDeliverableToLearner(c, 'private')
+    );
+    expect(visibleCollections.some((c) => c.reviewStatus !== 'published')).toBe(false);
+    expect(visibleCollections.some((c) => c.slug === 'internal-draft-sample')).toBe(false);
   });
 
   it('blocks ai_generated content from publishing without human review (INV-5)', () => {

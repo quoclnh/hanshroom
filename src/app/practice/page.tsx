@@ -3,11 +3,13 @@ import { getTranslations } from 'next-intl/server';
 import { ArrowRight, Brain, CheckCircle2, Layers, Sparkles } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { loadLearnerDashboardSummary } from '@/modules/progress/server-summary';
 
 export default async function PracticeHubPage() {
   const t = await getTranslations('practice');
   const tc = await getTranslations('common');
   const tp = await getTranslations('progress');
+  const { dueCount } = await loadLearnerDashboardSummary();
 
   return (
     <div className="grid gap-8">
@@ -34,11 +36,11 @@ export default async function PracticeHubPage() {
         <div className="relative z-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
           <div className="flex items-center gap-5">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/18 text-3xl font-extrabold tabular-nums text-white sm:h-[72px] sm:w-[72px] sm:text-4xl">
-              4
+              {dueCount}
             </div>
             <div className="grid gap-1">
               <h2 className="text-xl font-bold tracking-[-0.015em] text-white">
-                {tc('dueCount', { count: 4 })}
+                {tc('dueCount', { count: dueCount })}
               </h2>
               <p className="max-w-md text-sm leading-relaxed text-white/80">
                 {t('controlledCaveat')}

@@ -11,7 +11,6 @@ import {
 import {
   buildSentenceVisibilityFilter,
   buildVocabVisibilityFilter,
-  getFilteredSyntheticCatalog,
 } from '@/modules/content/queries';
 import { getAppContentMode } from '@/modules/content/schemas';
 
@@ -46,37 +45,10 @@ export async function GET(request: Request) {
   const { limit, itemType } = parsed.data;
 
   if (!isDatabaseConfigured()) {
-    const catalog = getFilteredSyntheticCatalog(contentMode);
-    const vocabItems =
-      itemType === 'sentence'
-        ? []
-        : catalog.vocabulary.map((v) => ({
-            itemType: 'vocabulary' as const,
-            itemId: v.id ?? '',
-            dueAt: new Date().toISOString(),
-            fsrsState: 'new' as const,
-            traditional: v.traditional,
-            pinyin: v.pinyin,
-          }));
-    const sentItems =
-      itemType === 'vocabulary'
-        ? []
-        : catalog.sentences.map((s) => ({
-            itemType: 'sentence' as const,
-            itemId: s.id ?? '',
-            dueAt: new Date().toISOString(),
-            fsrsState: 'new' as const,
-            traditional: s.traditional,
-            pinyin: s.pinyin,
-          }));
-
-    const combined = [...vocabItems, ...sentItems];
-    return NextResponse.json({
-      source: 'synthetic-preview',
-      contentMode,
-      dueCount: combined.length,
-      items: combined.slice(0, limit),
-    });
+    return NextResponse.json(
+      { error: 'Database is not configured' },
+      { status: 503 }
+    );
   }
 
   const db = getDb();

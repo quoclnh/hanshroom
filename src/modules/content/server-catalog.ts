@@ -15,7 +15,6 @@ import {
   buildSentenceTranslationVisibilityFilter,
   buildSentenceVisibilityFilter,
   buildVocabVisibilityFilter,
-  getFilteredSyntheticCatalog,
 } from './queries';
 import { getAppContentMode } from './schemas';
 
@@ -60,100 +59,64 @@ export interface CatalogSentenceCard {
 }
 
 /**
- * Loads published collections with item counts from live Postgres when
- * configured, falling back to the filtered synthetic starter fixture in
- * CI / offline preview environments (INV-1, INV-4).
+ * Loads published collections with item counts from live Postgres (INV-1, INV-4).
  */
 export async function loadPublishedCollections(): Promise<{
-  source: 'database' | 'synthetic-preview';
+  source: 'database';
   collections: CatalogCollectionSummary[];
 }> {
   const contentMode = getAppContentMode();
 
   if (!isDatabaseConfigured()) {
-    const synth = getFilteredSyntheticCatalog(contentMode);
     return {
-      source: 'synthetic-preview',
-      collections: synth.collections.map((c) => ({
-        slug: c.slug,
-        category: c.category,
-        titleEn: c.titleEn,
-        titleVi: c.titleVi,
-        descriptionEn: c.descriptionEn,
-        descriptionVi: c.descriptionVi,
-        licenseStatus: c.licenseStatus,
-        itemCount:
-          c.slug === 'starter-greetings-original'
-            ? synth.vocabulary.length
-            : synth.sentences.length,
-      })),
+      source: 'database',
+      collections: [],
     };
   }
 
-  try {
-    const db = getDb();
-    const rows = await db
-      .select({
-        id: collections.id,
-        slug: collections.slug,
-        category: collections.category,
-        titleEn: collections.titleEn,
-        titleVi: collections.titleVi,
-        descriptionEn: collections.descriptionEn,
-        descriptionVi: collections.descriptionVi,
-        licenseStatus: collections.licenseStatus,
-        itemCount: sql<number>`COALESCE(COUNT(${collectionItems.itemId}), 0)::int`,
-      })
-      .from(collections)
-      .leftJoin(collectionItems, eq(collectionItems.collectionId, collections.id))
-      .where(buildCollectionVisibilityFilter(contentMode))
-      .groupBy(collections.id)
-      .orderBy(asc(collections.sortOrder));
+  const db = getDb();
+  const rows = await db
+    .select({
+      id: collections.id,
+      slug: collections.slug,
+      category: collections.category,
+      titleEn: collections.titleEn,
+      titleVi: collections.titleVi,
+      descriptionEn: collections.descriptionEn,
+      descriptionVi: collections.descriptionVi,
+      licenseStatus: collections.licenseStatus,
+      itemCount: sql<number>`COALESCE(COUNT(${collectionItems.itemId}), 0)::int`,
+    })
+    .from(collections)
+    .leftJoin(collectionItems, eq(collectionItems.collectionId, collections.id))
+    .where(buildCollectionVisibilityFilter(contentMode))
+    .groupBy(collections.id)
+    .orderBy(asc(collections.sortOrder));
 
-    if (rows.length > 0) {
-      return {
-        source: 'database',
-        collections: rows.map((r) => ({
-          slug: r.slug,
-          category: r.category,
-          titleEn: r.titleEn,
-          titleVi: r.titleVi,
-          descriptionEn: r.descriptionEn,
-          descriptionVi: r.descriptionVi,
-          licenseStatus: r.licenseStatus,
-          itemCount: r.itemCount,
-        })),
-      };
-    }
-  } catch {
-    // Graceful fallback if DB is temporarily unreachable
-  }
-
-  const synth = getFilteredSyntheticCatalog(contentMode);
   return {
-    source: 'synthetic-preview',
-    collections: synth.collections.map((c) => ({
-      slug: c.slug,
-      category: c.category,
-      titleEn: c.titleEn,
-      titleVi: c.titleVi,
-      descriptionEn: c.descriptionEn,
-      descriptionVi: c.descriptionVi,
-      licenseStatus: c.licenseStatus,
-      itemCount: synth.vocabulary.length,
+    source: 'database',
+    collections: rows.map((r) => ({
+      slug: r.slug,
+      category: r.category,
+      titleEn: r.titleEn,
+      titleVi: r.titleVi,
+      descriptionEn: r.descriptionEn,
+      descriptionVi: r.descriptionVi,
+      licenseStatus: r.licenseStatus,
+      itemCount: r.itemCount,
     })),
   };
 }
 
 /**
  * Loads published vocabulary cards (with EN/VI glosses + linked bilingual examples)
- * for a given collection slug (or overall catalog when slug omitted).
+ * for a given collection slug (or overall catalog when slug omitted) from live Postgres.
  */
 export async function loadStudyVocabForCollection(
   collectionSlug?: string,
   limit: number = 30
 ): Promise<{
-  source: 'database' | 'synthetic-preview';
+  source: 'database';
   collectionTitleEn: string;
   collectionTitleVi: string;
   items: CatalogVocabCard[];
@@ -161,73 +124,39 @@ export async function loadStudyVocabForCollection(
 }> {
   const contentMode = getAppContentMode();
 
-  const syntheticFallback = () => {
-    const synth = getFilteredSyntheticCatalog(contentMode);
-    return {
-      source: 'synthetic-preview' as const,
-      collectionTitleEn: 'Starter Preview',
-      collectionTitleVi: 'Mẫu khởi đầu',
-      items: synth.vocabulary.map((v) => ({
-        id: v.id ?? v.traditional,
-        traditional: v.traditional,
-        pinyin: v.pinyin,
-        partOfSpeech: v.partOfSpeech ?? null,
-        level: v.tocflLevel ?? 'A1',
-        meaningEn: v.glosses.find((g) => g.locale === 'en')?.meaning ?? '',
-        meaningVi: v.glosses.find((g) => g.locale === 'vi')?.meaning ?? '',
-        sinoVietnamese:
-          v.glosses.find((g) => g.locale === 'vi')?.sinoVietnamese ?? null,
-        examples: synth.sentences.slice(0, 1).map((s) => ({
-          id: s.id ?? s.traditional,
-          traditional: s.traditional,
-          pinyin: s.pinyin,
-          translationEn:
-            s.translations.find((t) => t.locale === 'en')?.translation ?? '',
-          translationVi:
-            s.translations.find((t) => t.locale === 'vi')?.translation ?? '',
-        })),
-      })),
-      sentences: synth.sentences.map((s) => ({
-        id: s.id ?? s.traditional,
-        traditional: s.traditional,
-        pinyin: s.pinyin,
-        difficultyLevel: s.difficultyLevel ?? 'A1',
-        topic: s.topic ?? null,
-        grammarTags: s.grammarTags ?? [],
-        translationEn:
-          s.translations.find((t) => t.locale === 'en')?.translation ?? '',
-        translationVi:
-          s.translations.find((t) => t.locale === 'vi')?.translation ?? '',
-      })),
-    };
+  const emptyResult = {
+    source: 'database' as const,
+    collectionTitleEn: 'My Learning',
+    collectionTitleVi: 'Đang học',
+    items: [] as CatalogVocabCard[],
+    sentences: [] as CatalogSentenceCard[],
   };
 
-  if (!isDatabaseConfigured()) return syntheticFallback();
+  if (!isDatabaseConfigured()) return emptyResult;
 
-  try {
-    const db = getDb();
-    let vocabIds: string[] = [];
-    let sentenceIds: string[] = [];
-    let titleEn = 'My Learning';
-    let titleVi = 'Đang học';
+  const db = getDb();
+  let vocabIds: string[] = [];
+  let sentenceIds: string[] = [];
+  let titleEn = 'My Learning';
+  let titleVi = 'Đang học';
 
-    if (collectionSlug) {
-      const [col] = await db
-        .select({
-          id: collections.id,
-          titleEn: collections.titleEn,
-          titleVi: collections.titleVi,
-        })
-        .from(collections)
-        .where(
-          and(
-            eq(collections.slug, collectionSlug),
-            buildCollectionVisibilityFilter(contentMode)
-          )
+  if (collectionSlug) {
+    const [col] = await db
+      .select({
+        id: collections.id,
+        titleEn: collections.titleEn,
+        titleVi: collections.titleVi,
+      })
+      .from(collections)
+      .where(
+        and(
+          eq(collections.slug, collectionSlug),
+          buildCollectionVisibilityFilter(contentMode)
         )
-        .limit(1);
+      )
+      .limit(1);
 
-      if (!col) return syntheticFallback();
+    if (!col) return emptyResult;
       titleEn = col.titleEn;
       titleVi = col.titleVi;
 
@@ -446,7 +375,4 @@ export async function loadStudyVocabForCollection(
       items,
       sentences,
     };
-  } catch {
-    return syntheticFallback();
   }
-}

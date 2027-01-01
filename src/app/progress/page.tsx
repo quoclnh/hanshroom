@@ -3,10 +3,12 @@ import { Award, BarChart3, Sparkles, TrendingUp } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { MasteryDimensionBar } from '@/components/mastery-dimension-bar';
+import { loadLearnerDashboardSummary } from '@/modules/progress/server-summary';
 
 export default async function ProgressPage() {
   const t = await getTranslations('progress');
   const tc = await getTranslations('common');
+  const { mastery } = await loadLearnerDashboardSummary();
 
   return (
     <div className="grid gap-8">
@@ -37,7 +39,7 @@ export default async function ProgressPage() {
             {t('stageEncountered')}
           </p>
           <p className="text-3xl font-extrabold tracking-[-0.03em] tabular-nums text-[var(--text-primary)] sm:text-4xl">
-            4
+            {mastery.byStage.encountered}
           </p>
         </div>
 
@@ -52,7 +54,7 @@ export default async function ProgressPage() {
             {t('stageReliable')}
           </p>
           <p className="text-3xl font-extrabold tracking-[-0.03em] tabular-nums text-[var(--text-primary)] sm:text-4xl">
-            1
+            {mastery.byStage.reliable}
           </p>
         </div>
 
@@ -67,7 +69,7 @@ export default async function ProgressPage() {
             {t('stageMastered')}
           </p>
           <p className="text-3xl font-extrabold tracking-[-0.03em] tabular-nums text-[var(--text-primary)] sm:text-4xl">
-            0
+            {mastery.byStage.mastered}
           </p>
         </div>
       </section>
@@ -77,12 +79,12 @@ export default async function ProgressPage() {
         <MasteryDimensionBar
           controlledLabel={t('controlledBadge')}
           dimensions={[
-            { label: t('dimRecognition'), score: 62 },
-            { label: t('dimRecall'), score: 44 },
-            { label: t('dimContext'), score: 38 },
+            { label: t('dimRecognition'), score: mastery.recognitionAvg },
+            { label: t('dimRecall'), score: mastery.recallAvg },
+            { label: t('dimContext'), score: mastery.contextAvg },
             {
               label: t('dimControlledProd'),
-              score: 30,
+              score: mastery.controlledProductionAvg,
               isControlled: true,
               helperText: t('controlledHelper'),
             },
@@ -90,7 +92,7 @@ export default async function ProgressPage() {
         />
         <div className="border-t border-[var(--border-subtle)] pt-4">
           <p className="text-xs font-medium text-[var(--text-muted)]">
-            {t('selfGradedLabel')}: 0 / 0
+            {t('selfGradedLabel')}: {mastery.selfGradedRecallSuccesses} / {mastery.selfGradedRecallCount}
           </p>
         </div>
       </Card>

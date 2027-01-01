@@ -16,17 +16,15 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { LearningRingGroup } from '@/components/learning-rings';
-import { getRingTargetsForMinutes } from '@/config/learning-defaults';
+import type { LearnerDashboardSummary } from '@/modules/progress/server-summary';
 
-const WEEKLY_RHYTHM = [true, true, false, true, true, false, false];
-
-export function HomeClient() {
+export function HomeClient({ summary }: { summary: LearnerDashboardSummary }) {
   const t = useTranslations('home');
   const tc = useTranslations('common');
-  const [isRestDay, setIsRestDay] = useState(false);
+  const [isRestDay, setIsRestDay] = useState(summary.streak.isRestDayToday);
   const [restDayError, setRestDayError] = useState<string | null>(null);
 
-  const targets = getRingTargetsForMinutes(15);
+  const { rings, streak, dueCount, dailyMinutes, weeklyRhythm } = summary;
 
   function handleToggleRestDay() {
     const next = !isRestDay;
@@ -74,7 +72,7 @@ export function HomeClient() {
             <div className="grid gap-1.5">
               <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/14 px-3 py-1 text-xs font-semibold text-white/95 backdrop-blur-sm">
                 <Sparkles className="h-3.5 w-3.5 text-[#FFD166]" aria-hidden />
-                15 min · {tc('dueCount', { count: 4 })}
+                {dailyMinutes} min · {tc('dueCount', { count: dueCount })}
               </span>
               <h1 className="text-[28px] font-extrabold leading-tight tracking-[-0.025em] text-white sm:text-[34px]">
                 {t('title')}
@@ -93,7 +91,7 @@ export function HomeClient() {
           <div className="glass-dark grid gap-5 rounded-3xl p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
             <div className="flex items-center gap-4">
               <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/18 text-3xl font-extrabold tabular-nums text-white shadow-inner sm:h-[72px] sm:w-[72px] sm:text-4xl">
-                4
+                {dueCount}
               </div>
               <div className="grid gap-1">
                 <h2 className="text-lg font-bold tracking-[-0.015em] text-white">
@@ -106,13 +104,15 @@ export function HomeClient() {
                     <Flame className="h-4 w-4 text-[#FFA94D]" aria-hidden />
                   )}
                   <span className="font-semibold text-white">
-                    {t('streakDays', { count: 3 })}
+                    {t('streakDays', { count: streak.currentStreakDays })}
                   </span>
                   <span className="text-white/60">·</span>
                   <span>
                     {isRestDay
                       ? t('restDayActive')
-                      : t('weeklyConsistency', { active: 4 })}
+                      : t('weeklyConsistency', {
+                          active: streak.weeklyActiveDays,
+                        })}
                   </span>
                 </div>
               </div>
@@ -173,7 +173,7 @@ export function HomeClient() {
               {t('ringLearn')}
             </span>
             <span className="text-2xl font-extrabold tracking-[-0.03em] tabular-nums text-[var(--text-primary)]">
-              2<span className="text-base font-semibold text-[var(--text-muted)]">/{targets.learn}</span>
+              {rings.learnCurrent}<span className="text-base font-semibold text-[var(--text-muted)]">/{rings.learnTarget}</span>
             </span>
           </div>
         </div>
@@ -190,7 +190,7 @@ export function HomeClient() {
               {t('ringPractice')}
             </span>
             <span className="text-2xl font-extrabold tracking-[-0.03em] tabular-nums text-[var(--text-primary)]">
-              5<span className="text-base font-semibold text-[var(--text-muted)]">/{targets.practice}</span>
+              {rings.practiceCurrent}<span className="text-base font-semibold text-[var(--text-muted)]">/{rings.practiceTarget}</span>
             </span>
           </div>
         </div>
@@ -207,7 +207,7 @@ export function HomeClient() {
               {t('ringRemember')}
             </span>
             <span className="text-2xl font-extrabold tracking-[-0.03em] tabular-nums text-[var(--text-primary)]">
-              4<span className="text-base font-semibold text-[var(--text-muted)]">/{targets.remember}</span>
+              {rings.rememberCurrent}<span className="text-base font-semibold text-[var(--text-muted)]">/{rings.rememberTarget}</span>
             </span>
           </div>
         </div>
@@ -224,10 +224,10 @@ export function HomeClient() {
               {t('streakTitle')}
             </span>
             <span className="text-2xl font-extrabold tracking-[-0.03em] tabular-nums text-[var(--text-primary)]">
-              {t('streakDays', { count: 3 })}
+              {t('streakDays', { count: streak.currentStreakDays })}
             </span>
             <div className="flex items-center gap-1.5" aria-hidden="true">
-              {WEEKLY_RHYTHM.map((active, idx) => (
+              {weeklyRhythm.map((active, idx) => (
                 <span
                   key={idx}
                   className={
@@ -251,15 +251,19 @@ export function HomeClient() {
           <Badge variant="accent">{t('ringRememberNote')}</Badge>
         </div>
         <LearningRingGroup
-          learn={{ current: 2, target: targets.learn, label: t('ringLearn') }}
+          learn={{
+            current: rings.learnCurrent,
+            target: rings.learnTarget,
+            label: t('ringLearn'),
+          }}
           practice={{
-            current: 5,
-            target: targets.practice,
+            current: rings.practiceCurrent,
+            target: rings.practiceTarget,
             label: t('ringPractice'),
           }}
           remember={{
-            current: 4,
-            target: targets.remember,
+            current: rings.rememberCurrent,
+            target: rings.rememberTarget,
             label: t('ringRemember'),
             note: t('ringRememberNote'),
           }}

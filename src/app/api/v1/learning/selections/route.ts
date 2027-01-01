@@ -65,10 +65,10 @@ export async function GET(request: Request) {
   }
 
   if (!isDatabaseConfigured()) {
-    return NextResponse.json({
-      source: 'synthetic-preview',
-      selections: [],
-    });
+    return NextResponse.json(
+      { error: 'Database is not configured' },
+      { status: 503 }
+    );
   }
 
   const conditions = [eq(userLearningSelections.userId, user.id)];
@@ -154,20 +154,10 @@ export async function POST(request: Request) {
   const input = parsed.data;
 
   if (!isDatabaseConfigured()) {
-    const now = new Date().toISOString();
-    return NextResponse.json({
-      source: 'synthetic-preview',
-      persisted: false,
-      selection: {
-        userId: user.id,
-        itemType: input.itemType,
-        itemId: input.itemId,
-        sourceCollectionId: input.sourceCollectionId ?? null,
-        status: input.status,
-        createdAt: now,
-        updatedAt: now,
-      },
-    });
+    return NextResponse.json(
+      { error: 'Database is not configured' },
+      { status: 503 }
+    );
   }
 
   const db = getDb();
@@ -289,12 +279,10 @@ export async function DELETE(request: Request) {
   const input = parsed.data;
 
   if (!isDatabaseConfigured()) {
-    return NextResponse.json({
-      source: 'synthetic-preview',
-      deleted: false,
-      itemType: input.itemType,
-      itemId: input.itemId,
-    });
+    return NextResponse.json(
+      { error: 'Database is not configured' },
+      { status: 503 }
+    );
   }
 
   const db = getDb();

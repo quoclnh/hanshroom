@@ -16,7 +16,6 @@ import {
   buildSentenceTranslationVisibilityFilter,
   buildSentenceVisibilityFilter,
   buildVocabVisibilityFilter,
-  getFilteredSyntheticCatalog,
 } from '@/modules/content/queries';
 import { getAppContentMode } from '@/modules/content/schemas';
 
@@ -45,36 +44,10 @@ export async function GET(
   }
 
   if (!isDatabaseConfigured()) {
-    const catalog = getFilteredSyntheticCatalog(contentMode);
-    const collection = catalog.collections.find((c) => c.slug === trimmedId);
-    if (!collection) {
-      return NextResponse.json(
-        { error: 'Collection not found' },
-        { status: 404 }
-      );
-    }
-
-    const vocabulary =
-      collection.slug === 'starter-greetings-original'
-        ? catalog.vocabulary.filter((v) => v.textbookRef === 'ORIGINAL-S01')
-        : collection.slug === 'starter-cafe-original'
-          ? catalog.vocabulary.filter((v) => v.textbookRef === 'ORIGINAL-S02')
-          : catalog.vocabulary;
-
-    const sentences =
-      collection.slug === 'starter-greetings-original'
-        ? catalog.sentences.filter((s) => s.topic === 'greetings')
-        : collection.slug === 'starter-cafe-original'
-          ? catalog.sentences.filter((s) => s.topic === 'cafe')
-          : catalog.sentences;
-
-    return NextResponse.json({
-      contentMode,
-      source: 'synthetic-preview',
-      collection,
-      vocabulary,
-      sentences,
-    });
+    return NextResponse.json(
+      { error: 'Database is not configured' },
+      { status: 503 }
+    );
   }
 
   const db = getDb();

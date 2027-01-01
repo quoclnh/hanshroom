@@ -38,42 +38,10 @@ export async function GET() {
   const now = new Date();
 
   if (!isDatabaseConfigured()) {
-    const localDate = formatLocalDateInTimezone(
-      now,
-      INITIAL_LEARNING_DEFAULTS.defaultTimezone
+    return NextResponse.json(
+      { error: 'Database is not configured' },
+      { status: 503 }
     );
-    return NextResponse.json({
-      source: 'synthetic-preview',
-      dailyProgress: createInitialDailyProgress(localDate, 15),
-      streak: {
-        currentStreakDays: 0,
-        longestStreakDays: 0,
-        lastQualifyingDate: null,
-        weeklyActiveDays: 0,
-        recoveryCreditsRemaining: 1,
-        status: 'active' as const,
-      },
-      dueCount: 0,
-      masterySummary: {
-        totalItems: 0,
-        dimensions: {
-          recognitionAvg: 0,
-          recallAvg: 0,
-          contextAvg: 0,
-          controlledProductionAvg: 0,
-        },
-        selfGradedRecallCount: 0,
-        selfGradedRecallSuccesses: 0,
-        byStage: {
-          unseen: 0,
-          encountered: 0,
-          emerging: 0,
-          reliable: 0,
-          mastered: 0,
-        },
-        productionScopeNote: 'controlled_only' as const,
-      },
-    });
   }
 
   const db = getDb();
