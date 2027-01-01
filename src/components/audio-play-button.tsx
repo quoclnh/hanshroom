@@ -39,6 +39,8 @@ export function AudioPlayButton({
   unavailableLabel,
 }: AudioPlayButtonProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const blobCacheRef = useRef<Map<string, string>>(new Map());
+  const requestSeqRef = useRef(0);
   const [slow, setSlow] = useState(false);
   const [audioError, setAudioError] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(false);
@@ -49,26 +51,26 @@ export function AudioPlayButton({
     setSpeechSupported(
       typeof window !== 'undefined' && 'speechSynthesis' in window
     );
+    const cache = blobCacheRef.current;
     return () => {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
+      for (const objUrl of cache.values()) {
+        URL.revokeObjectURL(objUrl);
+      }
+      cache.clear();
     };
   }, []);
 
   const trimmedText = fallbackText?.trim() ?? '';
-  const azureUrl = trimmedText
-    ? `/api/v1/audio/tts?text=${encodeURIComponent(trimmedText)}&rate=${slow ? '0.8' : '1'}`
-    : null;
-  const effectiveAudioUrl = audioUrl || azureUrl;
-
-  const useFileAudio = Boolean(effectiveAudioUrl && !audioError);
+  const hasAzureFallback = Boolean(trimmedText);
   const canUseSpeech = Boolean(trimmedText && speechSupported && !speechError);
-  const canPlay = useFileAudio || canUseSpeech;
+  const canPlay = Boolean(audioUrl && !audioError) || hasAzureFallback || canUseSpeech;
 
   useEffect(() => {
     setAudioError(false);
-  }, [effectiveAudioUrl]);
+  }, [audioUrl, trimmedText]);
 
   const playSpeech = useCallback(
     (rate: number) => {
@@ -105,33 +107,65 @@ export function AudioPlayButton({
 
   const play = useCallback(
     async (rate: number) => {
-      if (effectiveAudioUrl && !audioError && audioRef.current) {
-        setAudioError(false);
-        // Only change HTMLAudio playbackRate for direct static MP3 files;
-        // Azure TTS already synthesizes cleanly at the requested SSML prosody rate.
-        audioRef.current.playbackRate = audioUrl ? rate : 1;
-        if (!audioUrl && trimmedText) {
-          const nextAzureUrl = `/api/v1/audio/tts?text=${encodeURIComponent(trimmedText)}&rate=${rate === 0.8 ? '0.8' : '1'}`;
-          if (audioRef.current.getAttribute('src') !== nextAzureUrl) {
-            audioRef.current.setAttribute('src', nextAzureUrl);
-            audioRef.current.load();
-          }
-        }
+      const seq = ++requestSeqRef.current;
+      const el = audioRef.current;
+      const targetUrl =
+        audioUrl ||
+        (trimmedText
+          ? `/api/v1/audio/tts?text=${encodeURIComponent(trimmedText)}&rate=${rate === 0.8 ? '0.8' : '1'}`
+          : null);
+
+      if (el && targetUrl) {
         try {
-          audioRef.current.currentTime = 0;
-          await audioRef.current.play();
+          let srcToPlay = blobCacheRef.current.get(targetUrl);
+          if (!srcToPlay) {
+            if (audioUrl) {
+              srcToPlay = audioUrl;
+            } else {
+              // Fetch Azure TTS MP3 explicitly so we ONLY fall back to Web Speech
+              // when the server actually fails (never on <audio preload="none"> timing quirks).
+              const res = await fetch(targetUrl);
+              if (!res.ok) {
+                throw new Error(`TTS HTTP ${res.status}`);
+              }
+              const blob = await res.blob();
+              if (seq !== requestSeqRef.current) return;
+              srcToPlay = URL.createObjectURL(blob);
+              blobCacheRef.current.set(targetUrl, srcToPlay);
+            }
+          }
+
+          if (seq !== requestSeqRef.current) return;
+          if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+          }
+
+          setAudioError(false);
+          if (el.src !== srcToPlay) {
+            el.src = srcToPlay;
+          }
+          el.playbackRate = audioUrl ? rate : 1;
+          if (el.readyState >= 1) {
+            el.currentTime = 0;
+          }
+          await el.play();
           setPlaying(true);
           return;
-        } catch {
+        } catch (err) {
+          // Ignore AbortError caused by clicking again / switching speed
+          if (err instanceof DOMException && err.name === 'AbortError') {
+            return;
+          }
           setAudioError(true);
           setPlaying(false);
         }
       }
-      if (canUseSpeech) {
+
+      if (seq === requestSeqRef.current && canUseSpeech) {
         playSpeech(rate);
       }
     },
-    [effectiveAudioUrl, audioError, audioUrl, trimmedText, canUseSpeech, playSpeech]
+    [audioUrl, trimmedText, canUseSpeech, playSpeech]
   );
 
   useEffect(() => {
@@ -166,21 +200,11 @@ export function AudioPlayButton({
   if (compact) {
     return (
       <span className="inline-flex shrink-0">
-        {effectiveAudioUrl && (
-          <audio
-            ref={audioRef}
-            src={effectiveAudioUrl}
-            preload="none"
-            onEnded={() => setPlaying(false)}
-            onError={() => {
-              setAudioError(true);
-              setPlaying(false);
-              if (canUseSpeech) {
-                playSpeech(slow ? 0.8 : 1);
-              }
-            }}
-          />
-        )}
+        <audio
+          ref={audioRef}
+          preload="none"
+          onEnded={() => setPlaying(false)}
+        />
         <button
           type="button"
           onClick={() => void play(slow ? 0.8 : 1)}
@@ -198,21 +222,11 @@ export function AudioPlayButton({
 
   return (
     <div className="inline-flex items-center gap-2">
-      {effectiveAudioUrl && (
-        <audio
-          ref={audioRef}
-          src={effectiveAudioUrl}
-          preload="none"
-          onEnded={() => setPlaying(false)}
-          onError={() => {
-            setAudioError(true);
-            setPlaying(false);
-            if (canUseSpeech) {
-              playSpeech(slow ? 0.8 : 1);
-            }
-          }}
-        />
-      )}
+      <audio
+        ref={audioRef}
+        preload="none"
+        onEnded={() => setPlaying(false)}
+      />
       <Button
         type="button"
         variant="secondary"
