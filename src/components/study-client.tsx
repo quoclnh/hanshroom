@@ -96,13 +96,22 @@ export function StudyClient({
               {currentVocab.partOfSpeech ?? currentVocab.level ?? 'word'}
             </span>
 
-            <p
-              className="hanzi relative z-10 font-bold tracking-[0.04em] text-[var(--text-primary)]"
-              style={{ fontSize: 'clamp(3.25rem, 8vw, 5rem)', lineHeight: 1.2 }}
-              lang="zh-Hant-TW"
-            >
-              {currentVocab.traditional}
-            </p>
+            <div className="relative z-10 flex flex-wrap items-center justify-center gap-4">
+              <p
+                className="hanzi font-bold tracking-[0.04em] text-[var(--text-primary)]"
+                style={{ fontSize: 'clamp(3.25rem, 8vw, 5rem)', lineHeight: 1.2 }}
+                lang="zh-Hant-TW"
+              >
+                {currentVocab.traditional}
+              </p>
+              <AudioPlayButton
+                audioUrl={null}
+                fallbackText={currentVocab.traditional}
+                playLabel={tc('playAudio')}
+                slowLabel={tc('slowAudio')}
+                unavailableLabel={tc('audioUnavailable')}
+              />
+            </div>
 
             {showPinyin && (
               <p className="relative z-10 rounded-full bg-[var(--surface-subtle)] px-4 py-1 text-lg font-medium text-[var(--accent-primary)]">
@@ -192,12 +201,21 @@ export function StudyClient({
                 {currentSentence.grammarTags[0] ?? currentSentence.topic ?? 'grammar'}
               </span>
 
-              <p
-                className="hanzi relative z-10 text-2xl font-bold leading-relaxed text-[var(--text-primary)] sm:text-3xl"
-                lang="zh-Hant-TW"
-              >
-                {currentSentence.traditional}
-              </p>
+              <div className="relative z-10 flex flex-wrap items-center justify-center gap-3">
+                <p
+                  className="hanzi text-2xl font-bold leading-relaxed text-[var(--text-primary)] sm:text-3xl"
+                  lang="zh-Hant-TW"
+                >
+                  {currentSentence.traditional}
+                </p>
+                <AudioPlayButton
+                  audioUrl={null}
+                  fallbackText={currentSentence.traditional}
+                  playLabel={tc('playAudio')}
+                  slowLabel={tc('slowAudio')}
+                  unavailableLabel={tc('audioUnavailable')}
+                />
+              </div>
 
               {currentSentence.pinyin && (
                 <p className="relative z-10 rounded-full bg-[var(--surface-subtle)] px-4 py-1 text-sm font-medium text-[var(--accent-primary)]">
@@ -214,23 +232,32 @@ export function StudyClient({
           )
         )}
 
-        <div className="relative z-10 mt-2 flex flex-wrap items-center justify-center gap-2.5">
-          <AudioPlayButton
-            audioUrl={null}
-            fallbackText={currentVocab?.traditional ?? currentSentence?.traditional}
-            playLabel={tc('playAudio')}
-            slowLabel={tc('slowAudio')}
-            unavailableLabel={tc('audioUnavailable')}
-          />
-          {currentVocab && (
-            <Button
-              variant="secondary"
+        {currentVocab && (
+          <div className="relative z-10 mt-1 flex items-center justify-center gap-2.5">
+            <span className="text-xs font-semibold text-[var(--text-secondary)]">
+              Pinyin
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={showPinyin}
+              aria-label={showPinyin ? tc('hidePinyin') : tc('showPinyin')}
               onClick={() => setShowPinyin((v) => !v)}
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
+                showPinyin
+                  ? 'bg-[var(--accent-primary)]'
+                  : 'bg-[var(--border-subtle)] dark:bg-white/20'
+              }`}
             >
-              {showPinyin ? tc('hidePinyin') : tc('showPinyin')}
-            </Button>
-          )}
-        </div>
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                  showPinyin ? 'translate-x-5' : 'translate-x-0'
+                }`}
+              />
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="flex items-center justify-between gap-3">
