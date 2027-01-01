@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowLeft, ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, ChevronUp, Tag } from 'lucide-react';
 import { Card, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { AudioPlayButton } from '@/components/audio-play-button';
@@ -28,6 +28,7 @@ export function StudyClient({
 
   const [index, setIndex] = useState(0);
   const [showPinyin, setShowPinyin] = useState(true);
+  const [showAllExamples, setShowAllExamples] = useState(false);
   const [done, setDone] = useState(false);
 
   if (done || total === 0) {
@@ -91,7 +92,7 @@ export function StudyClient({
         {currentVocab ? (
           <>
             <span className="relative z-10 inline-flex items-center gap-1.5 rounded-full bg-[var(--pastel-lavender)] px-3.5 py-1 text-xs font-semibold text-[var(--accent-primary)]">
-              <Sparkles className="h-3 w-3" aria-hidden />
+              <Tag className="h-3 w-3" aria-hidden />
               {currentVocab.partOfSpeech ?? currentVocab.level ?? 'word'}
             </span>
 
@@ -123,7 +124,10 @@ export function StudyClient({
 
             {currentVocab.examples.length > 0 && (
               <div className="relative z-10 mt-2 grid w-full max-w-lg gap-2.5 text-left">
-                {currentVocab.examples.map((ex) => (
+                {(showAllExamples
+                  ? currentVocab.examples
+                  : currentVocab.examples.slice(0, 1)
+                ).map((ex) => (
                   <div
                     key={ex.id}
                     className="flex items-start justify-between gap-3 rounded-2xl bg-[var(--surface-subtle)]/80 px-4 py-3"
@@ -157,6 +161,27 @@ export function StudyClient({
                     />
                   </div>
                 ))}
+                {currentVocab.examples.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllExamples((v) => !v)}
+                    className="press-spring mx-auto inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-primary)] transition-colors hover:bg-[var(--pastel-lavender)]"
+                  >
+                    {showAllExamples ? (
+                      <>
+                        <ChevronUp className="h-3.5 w-3.5" aria-hidden />
+                        {t('showLessExamples')}
+                      </>
+                    ) : (
+                      <>
+                        <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+                        {t('showMoreExamples', {
+                          count: currentVocab.examples.length - 1,
+                        })}
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
             )}
           </>
@@ -200,7 +225,6 @@ export function StudyClient({
           {currentVocab && (
             <Button
               variant="secondary"
-              size="sm"
               onClick={() => setShowPinyin((v) => !v)}
             >
               {showPinyin ? tc('hidePinyin') : tc('showPinyin')}
@@ -209,10 +233,23 @@ export function StudyClient({
         </div>
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex items-center justify-between gap-3">
+        <Button
+          variant="outline"
+          size="lg"
+          disabled={index === 0}
+          onClick={() => {
+            setShowAllExamples(false);
+            setIndex((i) => Math.max(0, i - 1));
+          }}
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+          {t('previousWord')}
+        </Button>
         <Button
           size="lg"
           onClick={() => {
+            setShowAllExamples(false);
             if (index + 1 >= total) {
               setDone(true);
             } else {

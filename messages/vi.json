@@ -70,8 +70,11 @@
   "study": {
     "title": "Chế độ học",
     "markStudied": "Tiếp theo / Đánh dấu đã học",
+    "previousWord": "Quay lại",
     "completed": "Hoàn thành phiên học",
     "exampleSentences": "Câu ví dụ",
+    "showMoreExamples": "Xem thêm {count} ví dụ",
+    "showLessExamples": "Thu gọn ví dụ",
     "sinoVietnamese": "Hán-Việt"
   },
   "practice": {

@@ -227,8 +227,7 @@ export async function loadStudyVocabForCollection(
             sentenceId: sentenceVocabularyLinks.sentenceId,
           })
           .from(sentenceVocabularyLinks)
-          .where(inArray(sentenceVocabularyLinks.vocabularyId, vocabIds))
-          .limit(vocabIds.length * 3),
+          .where(inArray(sentenceVocabularyLinks.vocabularyId, vocabIds)),
       ]);
 
       const exSentenceIds = Array.from(new Set(svLinks.map((l) => l.sentenceId)));
@@ -282,8 +281,7 @@ export async function loadStudyVocabForCollection(
         const viGloss = gs.find((g) => g.locale === 'vi');
         const linkedSids = svLinks
           .filter((l) => l.vocabularyId === id)
-          .map((l) => l.sentenceId)
-          .slice(0, 2);
+          .map((l) => l.sentenceId);
         const examples = linkedSids
           .map((sid) => {
             const s = exById.get(sid);

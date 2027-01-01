@@ -229,7 +229,7 @@ export function AudioPlayButton({
 
   if (compact) {
     return (
-      <span className="inline-flex shrink-0">
+      <span className="inline-flex shrink-0 items-center gap-1.5">
         <audio
           ref={audioRef}
           preload="none"
@@ -239,12 +239,29 @@ export function AudioPlayButton({
           type="button"
           onClick={() => void play(slow ? 0.8 : 1)}
           aria-label={playLabel}
-          className="press-spring flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[var(--accent-primary)] shadow-sm transition-colors hover:bg-[var(--pastel-lavender)] dark:bg-white/10"
+          className="press-spring flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-[var(--accent-primary)] shadow-sm transition-colors hover:bg-[var(--pastel-lavender)] dark:bg-white/10"
         >
           <Volume2
             className={`h-4 w-4 ${playing ? 'animate-pulse' : ''}`}
             aria-hidden
           />
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            const next = !slow;
+            setSlow(next);
+            void play(next ? 0.8 : 1, false);
+          }}
+          aria-pressed={slow}
+          aria-label={slowLabel}
+          className={`press-spring flex h-9 cursor-pointer items-center justify-center rounded-full px-2.5 text-xs font-semibold transition-colors ${
+            slow
+              ? 'bg-[var(--accent-primary)] text-white shadow-sm'
+              : 'border border-[var(--border-subtle)] bg-white/80 text-[var(--text-secondary)] hover:bg-[var(--pastel-lavender)] dark:bg-white/10'
+          }`}
+        >
+          {slowLabel}
         </button>
       </span>
     );

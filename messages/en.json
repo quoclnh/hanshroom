@@ -70,8 +70,11 @@
   "study": {
     "title": "Study Mode",
     "markStudied": "Next / Mark Studied",
+    "previousWord": "Previous",
     "completed": "Study session complete",
     "exampleSentences": "Example Sentences",
+    "showMoreExamples": "Show {count} more examples",
+    "showLessExamples": "Show fewer examples",
     "sinoVietnamese": "Sino-Vietnamese"
   },
   "practice": {
