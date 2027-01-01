@@ -126,24 +126,35 @@ export function StudyClient({
                 {currentVocab.examples.map((ex) => (
                   <div
                     key={ex.id}
-                    className="rounded-2xl bg-[var(--surface-subtle)]/80 px-4 py-3"
+                    className="flex items-start justify-between gap-3 rounded-2xl bg-[var(--surface-subtle)]/80 px-4 py-3"
                   >
-                    <p
-                      className="hanzi text-base font-medium leading-relaxed text-[var(--text-primary)]"
-                      lang="zh-Hant-TW"
-                    >
-                      {ex.traditional}
-                    </p>
-                    {showPinyin && ex.pinyin && (
-                      <p className="mt-0.5 text-xs font-medium text-[var(--accent-primary)]">
-                        {ex.pinyin}
+                    <div className="min-w-0">
+                      <p
+                        className="hanzi text-base font-medium leading-relaxed text-[var(--text-primary)]"
+                        lang="zh-Hant-TW"
+                      >
+                        {ex.traditional}
                       </p>
-                    )}
-                    <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                      {locale === 'vi'
-                        ? ex.translationVi || ex.translationEn
-                        : ex.translationEn || ex.translationVi}
-                    </p>
+                      {showPinyin && ex.pinyin && (
+                        <p className="mt-0.5 text-xs font-medium text-[var(--accent-primary)]">
+                          {ex.pinyin}
+                        </p>
+                      )}
+                      <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                        {locale === 'vi'
+                          ? ex.translationVi || ex.translationEn
+                          : ex.translationEn || ex.translationVi}
+                      </p>
+                    </div>
+                    <AudioPlayButton
+                      audioUrl={null}
+                      fallbackText={ex.traditional}
+                      enableShortcut={false}
+                      compact
+                      playLabel={tc('playAudio')}
+                      slowLabel={tc('slowAudio')}
+                      unavailableLabel={tc('audioUnavailable')}
+                    />
                   </div>
                 ))}
               </div>
@@ -181,6 +192,7 @@ export function StudyClient({
         <div className="relative z-10 mt-2 flex flex-wrap items-center justify-center gap-2.5">
           <AudioPlayButton
             audioUrl={null}
+            fallbackText={currentVocab?.traditional ?? currentSentence?.traditional}
             playLabel={tc('playAudio')}
             slowLabel={tc('slowAudio')}
             unavailableLabel={tc('audioUnavailable')}
