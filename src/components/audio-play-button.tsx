@@ -56,20 +56,30 @@ export function AudioPlayButton({
     };
   }, []);
 
-  const useFileAudio = Boolean(audioUrl && !audioError);
-  const canUseSpeech = Boolean(fallbackText?.trim() && speechSupported && !speechError);
+  const trimmedText = fallbackText?.trim() ?? '';
+  const azureUrl = trimmedText
+    ? `/api/v1/audio/tts?text=${encodeURIComponent(trimmedText)}&rate=${slow ? '0.8' : '1'}`
+    : null;
+  const effectiveAudioUrl = audioUrl || azureUrl;
+
+  const useFileAudio = Boolean(effectiveAudioUrl && !audioError);
+  const canUseSpeech = Boolean(trimmedText && speechSupported && !speechError);
   const canPlay = useFileAudio || canUseSpeech;
+
+  useEffect(() => {
+    setAudioError(false);
+  }, [effectiveAudioUrl]);
 
   const playSpeech = useCallback(
     (rate: number) => {
-      if (!fallbackText?.trim() || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      if (!trimmedText || typeof window === 'undefined' || !('speechSynthesis' in window)) {
         setSpeechError(true);
         return;
       }
       try {
         const synth = window.speechSynthesis;
         synth.cancel();
-        const utterance = new SpeechSynthesisUtterance(fallbackText.trim());
+        const utterance = new SpeechSynthesisUtterance(trimmedText);
         utterance.lang = 'zh-TW';
         utterance.rate = rate;
         const voice = pickTaiwanMandarinVoice(synth.getVoices());
@@ -90,14 +100,23 @@ export function AudioPlayButton({
         setSpeechError(true);
       }
     },
-    [fallbackText]
+    [trimmedText]
   );
 
   const play = useCallback(
     async (rate: number) => {
-      if (useFileAudio && audioRef.current) {
+      if (effectiveAudioUrl && !audioError && audioRef.current) {
         setAudioError(false);
-        audioRef.current.playbackRate = rate;
+        // Only change HTMLAudio playbackRate for direct static MP3 files;
+        // Azure TTS already synthesizes cleanly at the requested SSML prosody rate.
+        audioRef.current.playbackRate = audioUrl ? rate : 1;
+        if (!audioUrl && trimmedText) {
+          const nextAzureUrl = `/api/v1/audio/tts?text=${encodeURIComponent(trimmedText)}&rate=${rate === 0.8 ? '0.8' : '1'}`;
+          if (audioRef.current.getAttribute('src') !== nextAzureUrl) {
+            audioRef.current.setAttribute('src', nextAzureUrl);
+            audioRef.current.load();
+          }
+        }
         try {
           audioRef.current.currentTime = 0;
           await audioRef.current.play();
@@ -112,7 +131,7 @@ export function AudioPlayButton({
         playSpeech(rate);
       }
     },
-    [useFileAudio, canUseSpeech, playSpeech]
+    [effectiveAudioUrl, audioError, audioUrl, trimmedText, canUseSpeech, playSpeech]
   );
 
   useEffect(() => {
@@ -146,31 +165,51 @@ export function AudioPlayButton({
 
   if (compact) {
     return (
-      <button
-        type="button"
-        onClick={() => void play(slow ? 0.8 : 1)}
-        aria-label={playLabel}
-        className="press-spring flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[var(--accent-primary)] shadow-sm transition-colors hover:bg-[var(--pastel-lavender)] dark:bg-white/10"
-      >
-        <Volume2
-          className={`h-4 w-4 ${playing ? 'animate-pulse' : ''}`}
-          aria-hidden
-        />
-      </button>
+      <span className="inline-flex shrink-0">
+        {effectiveAudioUrl && (
+          <audio
+            ref={audioRef}
+            src={effectiveAudioUrl}
+            preload="none"
+            onEnded={() => setPlaying(false)}
+            onError={() => {
+              setAudioError(true);
+              setPlaying(false);
+              if (canUseSpeech) {
+                playSpeech(slow ? 0.8 : 1);
+              }
+            }}
+          />
+        )}
+        <button
+          type="button"
+          onClick={() => void play(slow ? 0.8 : 1)}
+          aria-label={playLabel}
+          className="press-spring flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[var(--accent-primary)] shadow-sm transition-colors hover:bg-[var(--pastel-lavender)] dark:bg-white/10"
+        >
+          <Volume2
+            className={`h-4 w-4 ${playing ? 'animate-pulse' : ''}`}
+            aria-hidden
+          />
+        </button>
+      </span>
     );
   }
 
   return (
     <div className="inline-flex items-center gap-2">
-      {audioUrl && (
+      {effectiveAudioUrl && (
         <audio
           ref={audioRef}
-          src={audioUrl}
+          src={effectiveAudioUrl}
           preload="none"
           onEnded={() => setPlaying(false)}
           onError={() => {
             setAudioError(true);
             setPlaying(false);
+            if (canUseSpeech) {
+              playSpeech(slow ? 0.8 : 1);
+            }
           }}
         />
       )}
