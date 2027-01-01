@@ -29,10 +29,9 @@ function pickTaiwanMandarinVoice(
   );
 }
 
-const VOICE_CYCLE = [
-  { id: 'zh-TW-HsiaoChenNeural', kind: 'azure' as const, label: 'HsiaoChen' },
-  { id: 'zh-TW-YunJheNeural', kind: 'azure' as const, label: 'YunJhe' },
-  { id: 'fallback', kind: 'speech' as const, label: 'Device' },
+const AZURE_VOICE_CYCLE = [
+  'zh-TW-HsiaoChenNeural',
+  'zh-TW-YunJheNeural',
 ] as const;
 
 export function AudioPlayButton({
@@ -53,7 +52,6 @@ export function AudioPlayButton({
   const [speechSupported, setSpeechSupported] = useState(false);
   const [speechError, setSpeechError] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [lastVoiceLabel, setLastVoiceLabel] = useState<string | null>(null);
 
   useEffect(() => {
     setSpeechSupported(
@@ -79,7 +77,6 @@ export function AudioPlayButton({
   useEffect(() => {
     setAudioError(false);
     voiceStepRef.current = 0;
-    setLastVoiceLabel(null);
   }, [audioUrl, trimmedText]);
 
   const playSpeech = useCallback(
@@ -142,66 +139,59 @@ export function AudioPlayButton({
 
       if (!trimmedText) return;
 
-      // Cycle: HsiaoChen (Azure) -> YunJhe (Azure) -> Device fallback -> HsiaoChen
-      const stepIdx = voiceStepRef.current % VOICE_CYCLE.length;
-      const selectedVoice = VOICE_CYCLE[stepIdx]!;
+      // Cycle between the two Azure voices; fall back to device speech only if both fail.
+      const stepIdx = voiceStepRef.current % AZURE_VOICE_CYCLE.length;
       if (advanceVoice) {
-        voiceStepRef.current = (stepIdx + 1) % VOICE_CYCLE.length;
+        voiceStepRef.current = (stepIdx + 1) % AZURE_VOICE_CYCLE.length;
       }
-
-      if (selectedVoice.kind === 'speech') {
-        if (el) el.pause();
-        if (canUseSpeech) {
-          setLastVoiceLabel(selectedVoice.label);
-          playSpeech(rate);
-        }
-        return;
-      }
-
-      const targetUrl = `/api/v1/audio/tts?text=${encodeURIComponent(trimmedText)}&rate=${rate === 0.8 ? '0.8' : '1'}&voice=${selectedVoice.id}`;
 
       if (el) {
-        try {
-          let srcToPlay = blobCacheRef.current.get(targetUrl);
-          if (!srcToPlay) {
-            const res = await fetch(targetUrl);
-            if (!res.ok) {
-              throw new Error(`TTS HTTP ${res.status}`);
+        const candidates = [
+          AZURE_VOICE_CYCLE[stepIdx]!,
+          AZURE_VOICE_CYCLE[(stepIdx + 1) % AZURE_VOICE_CYCLE.length]!,
+        ];
+        for (const voiceId of candidates) {
+          const targetUrl = `/api/v1/audio/tts?text=${encodeURIComponent(trimmedText)}&rate=${rate === 0.8 ? '0.8' : '1'}&voice=${voiceId}`;
+          try {
+            let srcToPlay = blobCacheRef.current.get(targetUrl);
+            if (!srcToPlay) {
+              const res = await fetch(targetUrl);
+              if (!res.ok) {
+                throw new Error(`TTS HTTP ${res.status}`);
+              }
+              const blob = await res.blob();
+              if (seq !== requestSeqRef.current) return;
+              srcToPlay = URL.createObjectURL(blob);
+              blobCacheRef.current.set(targetUrl, srcToPlay);
             }
-            const blob = await res.blob();
+
             if (seq !== requestSeqRef.current) return;
-            srcToPlay = URL.createObjectURL(blob);
-            blobCacheRef.current.set(targetUrl, srcToPlay);
-          }
+            if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+              window.speechSynthesis.cancel();
+            }
 
-          if (seq !== requestSeqRef.current) return;
-          if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-          }
-
-          setAudioError(false);
-          setLastVoiceLabel(selectedVoice.label);
-          if (el.src !== srcToPlay) {
-            el.src = srcToPlay;
-          }
-          el.playbackRate = 1;
-          if (el.readyState >= 1) {
-            el.currentTime = 0;
-          }
-          await el.play();
-          setPlaying(true);
-          return;
-        } catch (err) {
-          if (err instanceof DOMException && err.name === 'AbortError') {
+            setAudioError(false);
+            if (el.src !== srcToPlay) {
+              el.src = srcToPlay;
+            }
+            el.playbackRate = 1;
+            if (el.readyState >= 1) {
+              el.currentTime = 0;
+            }
+            await el.play();
+            setPlaying(true);
             return;
+          } catch (err) {
+            if (err instanceof DOMException && err.name === 'AbortError') {
+              return;
+            }
           }
-          setAudioError(true);
-          setPlaying(false);
         }
+        setAudioError(true);
+        setPlaying(false);
       }
 
       if (seq === requestSeqRef.current && canUseSpeech) {
-        setLastVoiceLabel('Device');
         playSpeech(rate);
       }
     },
@@ -249,7 +239,6 @@ export function AudioPlayButton({
           type="button"
           onClick={() => void play(slow ? 0.8 : 1)}
           aria-label={playLabel}
-          title={lastVoiceLabel ?? undefined}
           className="press-spring flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[var(--accent-primary)] shadow-sm transition-colors hover:bg-[var(--pastel-lavender)] dark:bg-white/10"
         >
           <Volume2
@@ -273,18 +262,12 @@ export function AudioPlayButton({
         variant="secondary"
         onClick={() => void play(slow ? 0.8 : 1)}
         aria-label={playLabel}
-        title={lastVoiceLabel ?? undefined}
       >
         <Volume2
           className={`h-4 w-4 ${playing ? 'text-[var(--accent-primary)] animate-pulse' : ''}`}
           aria-hidden
         />
         <span>{playLabel}</span>
-        {lastVoiceLabel && (
-          <span className="rounded-full bg-white/75 px-2 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)] dark:bg-white/10">
-            {lastVoiceLabel}
-          </span>
-        )}
       </Button>
       <Button
         type="button"
