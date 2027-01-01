@@ -58,8 +58,15 @@ function clampScore(value: number): number {
 }
 
 /**
- * Equal-weight diagnostic aggregate (0..100). UI must ALSO render each of
- * the 4 dimensions independently so a high aggregate never hides weaknesses.
+ * DIAGNOSTIC-ONLY equal-weight aggregate (0..100).
+ *
+ * Contract: UI surfaces must NEVER substitute this scalar for the 4
+ * independent mastery dimensions (`recognitionScore`, `recallScore`,
+ * `contextScore`, `controlledProductionScore`). Per INV-6 / INV-7 / ADR-002,
+ * each dimension must be presented separately so a high aggregate never
+ * conceals a weakness in any single dimension.
+ *
+ * Return contract: diagnostic number in [0, 100], rounded integer.
  */
 export function computeEqualWeightAggregate(state: MasterySnapshot): number {
   const w = INITIAL_LEARNING_DEFAULTS.masteryWeights;

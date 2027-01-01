@@ -13,7 +13,7 @@ import {
   seedBundleSchema,
   type SeedBundle,
 } from '../../src/modules/content/schemas';
-import { SYNTHETIC_TEST_SEED } from '../../src/modules/content/synthetic-fixture';
+import { SYNTHETIC_TEST_SEED } from '../../tests/fixtures/synthetic-fixture';
 
 export function validateSeedBundle(raw: unknown): {
   valid: boolean;

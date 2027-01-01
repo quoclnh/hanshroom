@@ -1,10 +1,8 @@
 import { NextResponse } from 'next/server';
+import { getAuthenticatedUser } from '@/modules/auth/provider';
 import { getDb, isDatabaseConfigured } from '@/db';
 import { collections } from '@/db/schema';
-import {
-  buildCollectionVisibilityFilter,
-  getFilteredSyntheticCatalog,
-} from '@/modules/content/queries';
+import { buildCollectionVisibilityFilter } from '@/modules/content/queries';
 import { getAppContentMode } from '@/modules/content/schemas';
 import { asc } from 'drizzle-orm';
 
@@ -13,13 +11,16 @@ import { asc } from 'drizzle-orm';
  */
 export async function GET() {
   const contentMode = getAppContentMode();
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   if (!isDatabaseConfigured()) {
-    const catalog = getFilteredSyntheticCatalog(contentMode);
-    return NextResponse.json({
-      contentMode,
-      source: 'synthetic-preview',
-      collections: catalog.collections,
-    });
+    return NextResponse.json(
+      { error: 'Database is not configured' },
+      { status: 503 }
+    );
   }
 
   const db = getDb();

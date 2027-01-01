@@ -121,9 +121,17 @@ export function applyQualifyingDayToStreak(
   };
 
   if (options.isRestDay) {
-    // INV-10: Planned rest day preserves streak cleanly
+    // INV-10: Planned rest day preserves streak cleanly.
+    // Only advance lastQualifyingDate when currentStreakDays > 0 so a brand-new
+    // user with 0 streak doesn't jump ahead on the next active day.
     next.status = 'rest_day';
-    next.lastQualifyingDate = next.lastQualifyingDate ?? localDate;
+    if (
+      current.currentStreakDays > 0 &&
+      (!current.lastQualifyingDate ||
+        diffDays(current.lastQualifyingDate, localDate) > 0)
+    ) {
+      next.lastQualifyingDate = localDate;
+    }
     return next;
   }
 

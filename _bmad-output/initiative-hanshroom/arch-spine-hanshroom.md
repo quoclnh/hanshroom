@@ -58,7 +58,7 @@ flowchart TB
     PracticeMod --> FsrsMod --> PG
     PracticeMod --> MasteryMod --> PG
     PracticeMod --> ProgressMod --> PG
-    Ingest -->|"Service Role / Direct SQL\n(never exposed to client)"| PG
+    Ingest -->|"Secret Key / Direct SQL\n(never exposed to client)"| PG
     Ingest --> StorePriv
     Ingest --> StorePub
 ```
@@ -135,7 +135,7 @@ All endpoints live under `/api/v1/*` (or co-located Server Actions calling the s
 ## 4. Security, Privacy & Licensing Boundaries
 
 - **Authentication & Authorization:** Managed Auth (Supabase Auth); server always derives `user_id` from verified session token (never trusts client-sent `user_id`). Every user-owned table has Postgres **RLS** (`auth.uid() = user_id`) as defense-in-depth alongside server checks (`INV-8`).
-- **Role separation:** `curator` / pipeline service role is restricted to offline CLI (`tools/content-pipeline`) and never bundled in client env vars (`SUPABASE_SERVICE_ROLE_KEY` server/CLI only).
+- **Role separation:** `curator` / pipeline elevated key is restricted to offline CLI (`tools/content-pipeline`) and never bundled in client env vars (`SUPABASE_SECRET_KEY` server/CLI only; replaces legacy `SUPABASE_SERVICE_ROLE_KEY`). Browser/client uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_...`), enforcing RLS.
 - **Audio licensing isolation:** `private_only` audio lives in a **private bucket** requiring authenticated short-lived signed URLs; `public` mode refuses to sign or expose `private_only` buckets (`INV-4`).
 - **Privacy:** Collect only minimal account data (email/ID, locale, learning preferences, learning events). No third-party ad trackers. Account deletion cascades user-owned rows cleanly.
 - **Input safety:** Zod validation on every request, parameterized Drizzle queries (zero raw string SQL), strict CSP headers, rate limiting on auth/review endpoints before public launch.

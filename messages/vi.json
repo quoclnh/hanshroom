@@ -44,6 +44,7 @@
     "weeklyConsistency": "{active} / 7 ngày học trong tuần",
     "restDayActive": "Ngày nghỉ chủ động — chuỗi được giữ nguyên",
     "takeRestDay": "Đặt ngày nghỉ hôm nay",
+    "restDayError": "Không thể cập nhật ngày nghỉ. Vui lòng thử lại.",
     "explorerTeaserTitle": "Hành trình tiếng Trung",
     "explorerTeaserBody": "Lộ trình nhiều chặng bên trong mục Khám phá.",
     "openDiscover": "Mở Khám phá"
@@ -69,8 +70,11 @@
   "study": {
     "title": "Chế độ học",
     "markStudied": "Tiếp theo / Đánh dấu đã học",
+    "previousWord": "Quay lại",
     "completed": "Hoàn thành phiên học",
     "exampleSentences": "Câu ví dụ",
+    "showMoreExamples": "Xem thêm {count} ví dụ",
+    "showLessExamples": "Thu gọn ví dụ",
     "sinoVietnamese": "Hán-Việt"
   },
   "practice": {
@@ -102,6 +106,7 @@
     "dimRecall": "Gợi nhớ",
     "dimContext": "Ngữ cảnh",
     "dimControlledProd": "Vận dụng có kiểm soát",
+    "controlledBadge": "có kiểm soát",
     "controlledHelper": "Không phản ánh năng lực viết câu tự do.",
     "selfGradedLabel": "Tự đánh giá gợi nhớ (theo dõi riêng)",
     "stageEncountered": "Đã gặp",
@@ -120,8 +125,8 @@
     "focusListening": "Tập trung nghe",
     "pinyinDefault": "Mặc định hiện Pinyin",
     "theme": "Giao diện",
-    "themeLight": "Giấy ấm (Sáng)",
-    "themeDark": "Than mực (Tối)",
+    "themeLight": "Sáng ngọc trai",
+    "themeDark": "Tối chàm đêm",
     "exportData": "Xuất dữ liệu của tôi (JSON)",
     "signOut": "Đăng xuất",
     "notificationsDeferred": "Nhắc nhở & thông báo tùy chỉnh sẽ có ở Giai đoạn 5."
@@ -134,9 +139,18 @@
   "auth": {
     "signInTitle": "Đăng nhập hanshroom",
     "signUpTitle": "Tạo tài khoản mới",
+    "subtitle": "Lưu tiến độ học tiếng Trung Đài Loan và đồng bộ lịch ôn tập trên mọi thiết bị.",
+    "signInTab": "Đăng nhập",
+    "signUpTab": "Tạo tài khoản",
     "email": "Email",
+    "emailPlaceholder": "ban@example.com",
     "password": "Mật khẩu",
+    "passwordHint": "Ít nhất 6 ký tự.",
     "signIn": "Đăng nhập",
-    "signUp": "Tạo tài khoản"
+    "signUp": "Tạo tài khoản",
+    "submitting": "Đang xử lý…",
+    "notConfigured": "Đăng nhập chưa được bật trong môi trường này. Bạn vẫn có thể tiếp tục trải nghiệm ở chế độ xem trước.",
+    "errorGeneric": "Không thể xác thực tài khoản. Vui lòng kiểm tra thông tin và thử lại.",
+    "checkEmail": "Đã tạo tài khoản! Hãy kiểm tra email để xác nhận địa chỉ trước khi đăng nhập."
   }
 }

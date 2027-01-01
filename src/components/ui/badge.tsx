@@ -3,15 +3,17 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const badgeVariants = cva(
-  'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap',
+  'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-[0.01em] whitespace-nowrap',
   {
     variants: {
       variant: {
         default: 'bg-[var(--surface-subtle)] text-[var(--text-secondary)]',
-        accent: 'bg-[var(--accent-primary)]/15 text-[var(--accent-primary)]',
-        success: 'bg-[var(--status-success)]/15 text-[var(--status-success)]',
-        warning: 'bg-[var(--status-warning)]/15 text-[var(--status-warning)]',
-        deferred: 'border border-dashed border-[var(--border-subtle)] text-[var(--text-muted)]',
+        accent: 'bg-[var(--pastel-lavender)] text-[var(--accent-primary)]',
+        success: 'bg-[var(--pastel-mint)] text-[var(--status-success)]',
+        warning: 'bg-[var(--pastel-peach)] text-[var(--status-warning)]',
+        sky: 'bg-[var(--pastel-sky)] text-[var(--status-info)]',
+        deferred:
+          'border border-dashed border-[var(--border-subtle)] bg-[var(--surface-glass)] text-[var(--text-muted)]',
       },
     },
     defaultVariants: {

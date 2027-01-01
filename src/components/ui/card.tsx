@@ -7,10 +7,7 @@ export function Card({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn(
-        'rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5',
-        className
-      )}
+      className={cn('glass-card rounded-3xl p-6', className)}
       {...props}
     />
   );
@@ -23,7 +20,7 @@ export function CardTitle({
   return (
     <h2
       className={cn(
-        'text-lg font-semibold leading-snug text-[var(--text-primary)]',
+        'text-base font-bold tracking-[-0.015em] leading-snug text-[var(--text-primary)]',
         className
       )}
       {...props}

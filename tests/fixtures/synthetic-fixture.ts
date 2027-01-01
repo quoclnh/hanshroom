@@ -1,4 +1,4 @@
-import type { SeedBundle } from './schemas';
+import type { SeedBundle } from '@/modules/content/schemas';
 
 /**
  * Original synthetic starter fixture (license_status = original_public) used

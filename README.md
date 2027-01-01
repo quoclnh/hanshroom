@@ -29,7 +29,7 @@ Centralized in [`src/config/learning-defaults.ts`](./src/config/learning-default
 
 ```bash
 cp .env.example .env.local
-# Fill in your Supabase development project URL, anon key, service role key (server/CLI only), and DATABASE_URL.
+# Fill in your Supabase development project URL, publishable key (sb_publishable_...), secret key (sb_secret_..., server/CLI only), and DATABASE_URL.
 ```
 
 > Supabase Free tier is used as an **initial development environment**, not a production reliability guarantee (inactive free projects pause after 7 days).

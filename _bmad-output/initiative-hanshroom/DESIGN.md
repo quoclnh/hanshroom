@@ -14,9 +14,9 @@ working_name: true
 
 ## 1. Aesthetic Direction & Mood
 
-- **Character:** Editorial calm meets tactile clarity — inspired by clean Taiwanese stationery, modern ink-on-warm-paper reading apps, and Apple Fitness ring legibility.
-- **Core rule:** *Content and characters are the hero.* Chrome, buttons, and gamification signals recede so Traditional Chinese glyphs, Pinyin tones, and audio controls remain effortlessly legible during both 5-minute commutes and 45-minute study sessions.
-- **Light & dark parity:** Ship a warm-paper light mode as default and a low-glare slate-charcoal dark mode from Day 1 using semantic CSS variables.
+- **Character:** Simple, playful, friendly, modern **glassmorphism with smooth motion** — updated 2026-12-31 to match the user's visual reference direction: soft pearl ambient canvas, deep indigo-violet hero gradient with subtle concentric orbital rings, frosted translucent glass cards & floating bottom pill nav, soft pastel stat tiles, chunky rounded corners (`24–32px`), and calm springy animations (disabled under `prefers-reduced-motion`).
+- **Core rule:** *Friendly energy without gamification clutter.* No fake XP/Keys before Phase 4 (`CAP-20`); Traditional Chinese glyphs (`lang="zh-Hant-TW"`), Pinyin tones, 4D mastery, and Learning Rings stay effortlessly legible.
+- **Light & dark parity:** Ship airy pearl-glass light mode as default and midnight-indigo glass dark mode from Day 1 using semantic CSS variables.
 
 ## 2. Color Tokens (Semantic)
 

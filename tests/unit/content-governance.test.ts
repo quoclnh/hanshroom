@@ -1,14 +1,29 @@
-import { describe, expect, it } from 'vitest';
-import { getFilteredSyntheticCatalog } from '@/modules/content/queries';
+import { afterEach, describe, expect, it } from 'vitest';
 import { resolveAudioUrl } from '@/modules/content/audio';
+import {
+  getAppContentMode,
+  isDeliverableToLearner,
+} from '@/modules/content/schemas';
 import { validateSeedBundle } from '../../tools/content-pipeline/cli';
-import { SYNTHETIC_TEST_SEED } from '@/modules/content/synthetic-fixture';
+import { SYNTHETIC_TEST_SEED } from '../fixtures/synthetic-fixture';
+
+const originalAppContentMode = process.env.APP_CONTENT_MODE;
+
+afterEach(() => {
+  if (originalAppContentMode === undefined) {
+    delete process.env.APP_CONTENT_MODE;
+  } else {
+    process.env.APP_CONTENT_MODE = originalAppContentMode;
+  }
+});
 
 describe('Content governance, provenance & audio isolation (E02, INV-1..INV-5)', () => {
   it('excludes draft collections from learner catalog (INV-1)', () => {
-    const catalog = getFilteredSyntheticCatalog('private');
-    expect(catalog.collections.some((c) => c.reviewStatus !== 'published')).toBe(false);
-    expect(catalog.collections.some((c) => c.slug === 'internal-draft-sample')).toBe(false);
+    const visibleCollections = SYNTHETIC_TEST_SEED.collections.filter(
+      (c) => c.status === 'published' && isDeliverableToLearner(c, 'private')
+    );
+    expect(visibleCollections.some((c) => c.reviewStatus !== 'published')).toBe(false);
+    expect(visibleCollections.some((c) => c.slug === 'internal-draft-sample')).toBe(false);
   });
 
   it('blocks ai_generated content from publishing without human review (INV-5)', () => {
@@ -79,5 +94,34 @@ describe('Content governance, provenance & audio isolation (E02, INV-1..INV-5)',
         isAuthenticated: true,
       })
     ).toContain('signed.local');
+  });
+
+  describe('getAppContentMode() fail-closed resolution (INV-4)', () => {
+    it('defaults to private when APP_CONTENT_MODE is undefined or empty', () => {
+      delete process.env.APP_CONTENT_MODE;
+      expect(getAppContentMode()).toBe('private');
+
+      process.env.APP_CONTENT_MODE = '';
+      expect(getAppContentMode()).toBe('private');
+
+      process.env.APP_CONTENT_MODE = '   ';
+      expect(getAppContentMode()).toBe('private');
+    });
+
+    it('returns private and public when explicitly configured', () => {
+      process.env.APP_CONTENT_MODE = 'private';
+      expect(getAppContentMode()).toBe('private');
+
+      process.env.APP_CONTENT_MODE = 'public';
+      expect(getAppContentMode()).toBe('public');
+    });
+
+    it('throws on invalid or typo APP_CONTENT_MODE values (fail-closed per INV-4)', () => {
+      process.env.APP_CONTENT_MODE = 'publc';
+      expect(() => getAppContentMode()).toThrow(/INV-4/);
+
+      process.env.APP_CONTENT_MODE = 'staging';
+      expect(() => getAppContentMode()).toThrow(/INV-4/);
+    });
   });
 });

@@ -9,10 +9,8 @@ import {
 } from '@/db/schema';
 import {
   getAppContentMode,
-  isDeliverableToLearner,
   type ContentMode,
 } from './schemas';
-import { SYNTHETIC_TEST_SEED } from './synthetic-fixture';
 
 /**
  * Hard query guard builders enforcing INV-1 (published-only) and INV-4
@@ -105,25 +103,4 @@ export function buildMediaVisibilityFilter(
     );
   }
   return and(...conditions)!;
-}
-
-/**
- * Pure helper returning the synthetic published catalog filtered by the same
- * INV-1 & INV-4 guards. Used for automated testing and local preview when DB
- * credentials are not yet configured.
- */
-export function getFilteredSyntheticCatalog(
-  contentMode: ContentMode = getAppContentMode()
-) {
-  return {
-    collections: SYNTHETIC_TEST_SEED.collections.filter(
-      (c) => c.status === 'published' && isDeliverableToLearner(c, contentMode)
-    ),
-    vocabulary: SYNTHETIC_TEST_SEED.vocabulary.filter((v) =>
-      isDeliverableToLearner(v, contentMode)
-    ),
-    sentences: SYNTHETIC_TEST_SEED.sentences.filter((s) =>
-      isDeliverableToLearner(s, contentMode)
-    ),
-  };
 }

@@ -8,6 +8,27 @@
       "when": 1798566984192,
       "tag": "0000_init_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798567000000,
+      "tag": "0001_rls_policies",
+      "breakpoints": false
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798567100000,
+      "tag": "0002_signup_trigger",
+      "breakpoints": false
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798567200000,
+      "tag": "0003_storage_cascade_and_indexes",
+      "breakpoints": false
     }
   ]
 }
