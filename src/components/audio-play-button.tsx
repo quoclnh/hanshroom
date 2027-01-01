@@ -46,11 +46,10 @@ export function AudioPlayButton({
   const blobCacheRef = useRef<Map<string, string>>(new Map());
   const requestSeqRef = useRef(0);
   const voiceStepRef = useRef(0);
-  const [slow, setSlow] = useState(false);
   const [audioError, setAudioError] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(false);
   const [speechError, setSpeechError] = useState(false);
-  const [playing, setPlaying] = useState(false);
+  const [playingMode, setPlayingMode] = useState<'normal' | 'slow' | null>(null);
 
   useEffect(() => {
     setSpeechSupported(
@@ -94,17 +93,17 @@ export function AudioPlayButton({
         if (voice) {
           utterance.voice = voice;
         }
-        utterance.onstart = () => setPlaying(true);
-        utterance.onend = () => setPlaying(false);
+        utterance.onstart = () => setPlayingMode(rate === 0.8 ? 'slow' : 'normal');
+        utterance.onend = () => setPlayingMode(null);
         utterance.onerror = () => {
-          setPlaying(false);
+          setPlayingMode(null);
           setSpeechError(true);
         };
         setSpeechError(false);
-        setPlaying(true);
+        setPlayingMode(rate === 0.8 ? 'slow' : 'normal');
         synth.speak(utterance);
       } catch {
-        setPlaying(false);
+        setPlayingMode(null);
         setSpeechError(true);
       }
     },
@@ -127,12 +126,12 @@ export function AudioPlayButton({
           el.playbackRate = rate;
           if (el.readyState >= 1) el.currentTime = 0;
           await el.play();
-          setPlaying(true);
+          setPlayingMode(rate === 0.8 ? 'slow' : 'normal');
           return;
         } catch (err) {
           if (err instanceof DOMException && err.name === 'AbortError') return;
           setAudioError(true);
-          setPlaying(false);
+          setPlayingMode(null);
         }
       }
 
@@ -178,7 +177,7 @@ export function AudioPlayButton({
               el.currentTime = 0;
             }
             await el.play();
-            setPlaying(true);
+            setPlayingMode(rate === 0.8 ? 'slow' : 'normal');
             return;
           } catch (err) {
             if (err instanceof DOMException && err.name === 'AbortError') {
@@ -187,7 +186,7 @@ export function AudioPlayButton({
           }
         }
         setAudioError(true);
-        setPlaying(false);
+        setPlayingMode(null);
       }
 
       if (seq === requestSeqRef.current && canUseSpeech) {
@@ -206,12 +205,12 @@ export function AudioPlayButton({
           (document.activeElement?.tagName ?? '').toUpperCase()
         )
       ) {
-        void play(slow ? 0.8 : 1);
+        void play(1);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [enableShortcut, canPlay, play, slow]);
+  }, [enableShortcut, canPlay, play]);
 
   if (!canPlay) {
     if (compact) return null;
@@ -234,37 +233,31 @@ export function AudioPlayButton({
       <audio
         ref={audioRef}
         preload="none"
-        onEnded={() => setPlaying(false)}
+        onEnded={() => setPlayingMode(null)}
       />
       <button
         type="button"
-        onClick={() => void play(slow ? 0.8 : 1)}
+        onClick={() => void play(1)}
         aria-label={playLabel}
         title={playLabel}
         className={`press-spring flex ${btnSize} shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-white text-[var(--accent-primary)] shadow-sm transition-colors hover:bg-[var(--pastel-lavender)] dark:bg-white/10`}
       >
         <Volume2
-          className={`${iconSize} ${playing ? 'animate-pulse' : ''}`}
+          className={`${iconSize} ${playingMode === 'normal' ? 'animate-pulse' : ''}`}
           aria-hidden
         />
       </button>
       <button
         type="button"
-        onClick={() => {
-          const next = !slow;
-          setSlow(next);
-          void play(next ? 0.8 : 1, false);
-        }}
-        aria-pressed={slow}
+        onClick={() => void play(0.8, false)}
         aria-label={slowLabel}
         title={slowLabel}
-        className={`press-spring flex ${btnSize} shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors ${
-          slow
-            ? 'bg-[var(--accent-primary)] text-white shadow-sm'
-            : 'border border-[var(--border-subtle)] bg-white/80 text-[var(--text-secondary)] hover:bg-[var(--pastel-lavender)] hover:text-[var(--accent-primary)] dark:bg-white/10'
-        }`}
+        className={`press-spring flex ${btnSize} shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-white/80 text-[var(--text-secondary)] transition-colors hover:bg-[var(--pastel-lavender)] hover:text-[var(--accent-primary)] dark:bg-white/10`}
       >
-        <Snail className={iconSize} aria-hidden />
+        <Snail
+          className={`${iconSize} ${playingMode === 'slow' ? 'text-[var(--accent-primary)] animate-pulse' : ''}`}
+          aria-hidden
+        />
       </button>
     </span>
   );

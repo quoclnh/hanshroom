@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Be_Vietnam_Pro, Noto_Sans_TC } from 'next/font/google';
+import { Be_Vietnam_Pro, Noto_Sans, Noto_Sans_TC } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
 import { AppShell } from '@/components/app-shell';
@@ -9,6 +9,13 @@ const beVietnamPro = Be_Vietnam_Pro({
   subsets: ['latin', 'vietnamese'],
   weight: ['400', '500', '600', '700', '800'],
   variable: '--font-be-vietnam',
+  display: 'swap',
+});
+
+const notoSans = Noto_Sans({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '500', '600'],
+  variable: '--font-pinyin',
   display: 'swap',
 });
 
@@ -44,7 +51,7 @@ export default async function RootLayout({
     <html
       lang={locale}
       data-theme="light"
-      className={`${beVietnamPro.variable} ${notoSansTC.variable}`}
+      className={`${beVietnamPro.variable} ${notoSans.variable} ${notoSansTC.variable}`}
     >
       <body>
         <NextIntlClientProvider messages={messages}>

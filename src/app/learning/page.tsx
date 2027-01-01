@@ -57,7 +57,7 @@ export default async function MyLearningPage() {
                     {item.traditional}
                   </span>
                   <div className="grid gap-0.5">
-                    <span className="text-xs font-medium text-[var(--text-secondary)]">
+                    <span className="pinyin text-xs font-medium text-[var(--text-secondary)]">
                       {item.pinyin}
                     </span>
                     <span className="text-sm font-semibold text-[var(--text-primary)]">
@@ -93,7 +93,7 @@ export default async function MyLearningPage() {
                   {s.traditional}
                 </p>
                 {s.pinyin && (
-                  <p className="text-xs font-medium text-[var(--text-secondary)]">
+                  <p className="pinyin text-xs font-medium text-[var(--text-secondary)]">
                     {s.pinyin}
                   </p>
                 )}
