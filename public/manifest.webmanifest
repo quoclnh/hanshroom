@@ -4,14 +4,20 @@
   "description": "Effective Taiwan Mandarin learning with FSRS spaced repetition, 4-dimension mastery, and adaptive daily plans.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF8F4",
-  "theme_color": "#1F6E6C",
+  "background_color": "#F4F3F8",
+  "theme_color": "#5240D4",
   "lang": "en",
   "icons": [
     {
-      "src": "/icon.svg",
+      "src": "/logo.svg",
       "sizes": "any",
       "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

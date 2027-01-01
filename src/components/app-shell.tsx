@@ -83,12 +83,12 @@ export function AppShell({
           className="press-spring mb-10 flex items-center gap-3 rounded-2xl px-2 py-1 focus-visible:rounded-2xl"
         >
           <Image
-            src="/logo.png"
+            src="/logo.svg"
             alt="hanshroom"
             width={40}
             height={40}
             priority
-            className="h-10 w-10 rounded-2xl object-cover shadow-[0_6px_18px_rgba(82,64,212,0.22)]"
+            className="h-10 w-10 rounded-2xl object-contain shadow-[0_6px_18px_rgba(82,64,212,0.22)]"
           />
           <span className="text-[18px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)]">
             hanshroom
@@ -150,12 +150,12 @@ export function AppShell({
         <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[var(--border-glass)] bg-[var(--surface-glass-strong)] px-4 py-2.5 backdrop-blur-xl md:hidden">
           <Link href="/" className="flex items-center gap-2.5">
             <Image
-              src="/logo.png"
+              src="/logo.svg"
               alt="hanshroom"
               width={36}
               height={36}
               priority
-              className="h-9 w-9 rounded-xl object-cover shadow-[0_4px_12px_rgba(82,64,212,0.22)]"
+              className="h-9 w-9 rounded-xl object-contain shadow-[0_4px_12px_rgba(82,64,212,0.22)]"
             />
             <span className="text-[17px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)]">
               hanshroom
