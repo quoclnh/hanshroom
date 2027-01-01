@@ -29,6 +29,12 @@ function pickTaiwanMandarinVoice(
   );
 }
 
+const VOICE_CYCLE = [
+  { id: 'zh-TW-HsiaoChenNeural', kind: 'azure' as const, label: 'HsiaoChen' },
+  { id: 'zh-TW-YunJheNeural', kind: 'azure' as const, label: 'YunJhe' },
+  { id: 'fallback', kind: 'speech' as const, label: 'Device' },
+] as const;
+
 export function AudioPlayButton({
   audioUrl,
   fallbackText,
@@ -41,11 +47,13 @@ export function AudioPlayButton({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const blobCacheRef = useRef<Map<string, string>>(new Map());
   const requestSeqRef = useRef(0);
+  const voiceStepRef = useRef(0);
   const [slow, setSlow] = useState(false);
   const [audioError, setAudioError] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(false);
   const [speechError, setSpeechError] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [lastVoiceLabel, setLastVoiceLabel] = useState<string | null>(null);
 
   useEffect(() => {
     setSpeechSupported(
@@ -70,6 +78,8 @@ export function AudioPlayButton({
 
   useEffect(() => {
     setAudioError(false);
+    voiceStepRef.current = 0;
+    setLastVoiceLabel(null);
   }, [audioUrl, trimmedText]);
 
   const playSpeech = useCallback(
@@ -106,33 +116,62 @@ export function AudioPlayButton({
   );
 
   const play = useCallback(
-    async (rate: number) => {
+    async (rate: number, advanceVoice: boolean = true) => {
       const seq = ++requestSeqRef.current;
       const el = audioRef.current;
-      const targetUrl =
-        audioUrl ||
-        (trimmedText
-          ? `/api/v1/audio/tts?text=${encodeURIComponent(trimmedText)}&rate=${rate === 0.8 ? '0.8' : '1'}`
-          : null);
 
-      if (el && targetUrl) {
+      // Explicit static MP3 takes priority when provided
+      if (audioUrl && el) {
+        try {
+          if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+          }
+          setAudioError(false);
+          if (el.src !== audioUrl) el.src = audioUrl;
+          el.playbackRate = rate;
+          if (el.readyState >= 1) el.currentTime = 0;
+          await el.play();
+          setPlaying(true);
+          return;
+        } catch (err) {
+          if (err instanceof DOMException && err.name === 'AbortError') return;
+          setAudioError(true);
+          setPlaying(false);
+        }
+      }
+
+      if (!trimmedText) return;
+
+      // Cycle: HsiaoChen (Azure) -> YunJhe (Azure) -> Device fallback -> HsiaoChen
+      const stepIdx = voiceStepRef.current % VOICE_CYCLE.length;
+      const selectedVoice = VOICE_CYCLE[stepIdx]!;
+      if (advanceVoice) {
+        voiceStepRef.current = (stepIdx + 1) % VOICE_CYCLE.length;
+      }
+
+      if (selectedVoice.kind === 'speech') {
+        if (el) el.pause();
+        if (canUseSpeech) {
+          setLastVoiceLabel(selectedVoice.label);
+          playSpeech(rate);
+        }
+        return;
+      }
+
+      const targetUrl = `/api/v1/audio/tts?text=${encodeURIComponent(trimmedText)}&rate=${rate === 0.8 ? '0.8' : '1'}&voice=${selectedVoice.id}`;
+
+      if (el) {
         try {
           let srcToPlay = blobCacheRef.current.get(targetUrl);
           if (!srcToPlay) {
-            if (audioUrl) {
-              srcToPlay = audioUrl;
-            } else {
-              // Fetch Azure TTS MP3 explicitly so we ONLY fall back to Web Speech
-              // when the server actually fails (never on <audio preload="none"> timing quirks).
-              const res = await fetch(targetUrl);
-              if (!res.ok) {
-                throw new Error(`TTS HTTP ${res.status}`);
-              }
-              const blob = await res.blob();
-              if (seq !== requestSeqRef.current) return;
-              srcToPlay = URL.createObjectURL(blob);
-              blobCacheRef.current.set(targetUrl, srcToPlay);
+            const res = await fetch(targetUrl);
+            if (!res.ok) {
+              throw new Error(`TTS HTTP ${res.status}`);
             }
+            const blob = await res.blob();
+            if (seq !== requestSeqRef.current) return;
+            srcToPlay = URL.createObjectURL(blob);
+            blobCacheRef.current.set(targetUrl, srcToPlay);
           }
 
           if (seq !== requestSeqRef.current) return;
@@ -141,10 +180,11 @@ export function AudioPlayButton({
           }
 
           setAudioError(false);
+          setLastVoiceLabel(selectedVoice.label);
           if (el.src !== srcToPlay) {
             el.src = srcToPlay;
           }
-          el.playbackRate = audioUrl ? rate : 1;
+          el.playbackRate = 1;
           if (el.readyState >= 1) {
             el.currentTime = 0;
           }
@@ -152,7 +192,6 @@ export function AudioPlayButton({
           setPlaying(true);
           return;
         } catch (err) {
-          // Ignore AbortError caused by clicking again / switching speed
           if (err instanceof DOMException && err.name === 'AbortError') {
             return;
           }
@@ -162,6 +201,7 @@ export function AudioPlayButton({
       }
 
       if (seq === requestSeqRef.current && canUseSpeech) {
+        setLastVoiceLabel('Device');
         playSpeech(rate);
       }
     },
@@ -209,6 +249,7 @@ export function AudioPlayButton({
           type="button"
           onClick={() => void play(slow ? 0.8 : 1)}
           aria-label={playLabel}
+          title={lastVoiceLabel ?? undefined}
           className="press-spring flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[var(--accent-primary)] shadow-sm transition-colors hover:bg-[var(--pastel-lavender)] dark:bg-white/10"
         >
           <Volume2
@@ -232,12 +273,18 @@ export function AudioPlayButton({
         variant="secondary"
         onClick={() => void play(slow ? 0.8 : 1)}
         aria-label={playLabel}
+        title={lastVoiceLabel ?? undefined}
       >
         <Volume2
           className={`h-4 w-4 ${playing ? 'text-[var(--accent-primary)] animate-pulse' : ''}`}
           aria-hidden
         />
-        {playLabel}
+        <span>{playLabel}</span>
+        {lastVoiceLabel && (
+          <span className="rounded-full bg-white/75 px-2 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)] dark:bg-white/10">
+            {lastVoiceLabel}
+          </span>
+        )}
       </Button>
       <Button
         type="button"
@@ -246,7 +293,7 @@ export function AudioPlayButton({
         onClick={() => {
           const next = !slow;
           setSlow(next);
-          void play(next ? 0.8 : 1);
+          void play(next ? 0.8 : 1, false);
         }}
         aria-pressed={slow}
       >

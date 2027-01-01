@@ -11,6 +11,13 @@ export interface AzureSpeechConfig {
 
 const DEFAULT_VOICE = 'zh-TW-HsiaoChenNeural';
 
+export const ALLOWED_AZURE_VOICES = [
+  'zh-TW-HsiaoChenNeural',
+  'zh-TW-YunJheNeural',
+] as const;
+
+export type AllowedAzureVoice = (typeof ALLOWED_AZURE_VOICES)[number];
+
 export function getAzureSpeechConfig(): AzureSpeechConfig | null {
   const key = process.env.AZURE_SPEECH_KEY?.trim();
   const region = process.env.AZURE_SPEECH_REGION?.trim();
@@ -59,7 +66,8 @@ export function buildAzureSsml(
 export async function synthesizeWithAzureSpeech(
   text: string,
   rate: number = 1,
-  configOverride?: AzureSpeechConfig
+  configOverride?: AzureSpeechConfig,
+  voiceOverride?: AllowedAzureVoice
 ): Promise<Uint8Array> {
   const cfg = configOverride ?? getAzureSpeechConfig();
   if (!cfg) {
@@ -67,7 +75,7 @@ export async function synthesizeWithAzureSpeech(
   }
 
   const endpoint = `https://${cfg.region}.tts.speech.microsoft.com/cognitiveservices/v1`;
-  const ssml = buildAzureSsml(text, cfg.voice, rate);
+  const ssml = buildAzureSsml(text, voiceOverride ?? cfg.voice, rate);
 
   const res = await fetch(endpoint, {
     method: 'POST',

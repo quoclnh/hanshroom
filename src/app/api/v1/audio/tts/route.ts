@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import {
+  ALLOWED_AZURE_VOICES,
+  getAzureSpeechConfig,
   isAzureSpeechConfigured,
   synthesizeWithAzureSpeech,
 } from '@/modules/audio/azure-tts';
@@ -8,6 +10,7 @@ import {
 const querySchema = z.object({
   text: z.string().trim().min(1).max(200),
   rate: z.coerce.number().min(0.5).max(1.5).optional().default(1),
+  voice: z.enum(ALLOWED_AZURE_VOICES).optional(),
 });
 
 // Small bounded in-memory LRU cache to avoid re-synthesizing hot words
@@ -35,11 +38,12 @@ export async function GET(request: Request) {
   const parsed = querySchema.safeParse({
     text: url.searchParams.get('text') ?? '',
     rate: url.searchParams.get('rate') ?? undefined,
+    voice: url.searchParams.get('voice') ?? undefined,
   });
 
   if (!parsed.success) {
     return NextResponse.json(
-      { error: 'Invalid TTS query. Provide text (1–200 chars).' },
+      { error: 'Invalid TTS query. Provide text (1–200 chars) and optional supported voice.' },
       { status: 400 }
     );
   }
@@ -51,8 +55,9 @@ export async function GET(request: Request) {
     );
   }
 
-  const { text, rate } = parsed.data;
-  const cacheKey = `${rate.toFixed(2)}:${text}`;
+  const { text, rate, voice } = parsed.data;
+  const resolvedVoice = voice ?? getAzureSpeechConfig()!.voice;
+  const cacheKey = `${resolvedVoice}:${rate.toFixed(2)}:${text}`;
   const cached = getCached(cacheKey);
   if (cached) {
     return new NextResponse(Buffer.from(cached), {
@@ -61,12 +66,13 @@ export async function GET(request: Request) {
         'Content-Type': 'audio/mpeg',
         'Cache-Control': 'public, max-age=604800, immutable',
         'X-Audio-Cache': 'HIT',
+        'X-Audio-Voice': resolvedVoice,
       },
     });
   }
 
   try {
-    const audio = await synthesizeWithAzureSpeech(text, rate);
+    const audio = await synthesizeWithAzureSpeech(text, rate, undefined, voice);
     setCached(cacheKey, audio);
     return new NextResponse(Buffer.from(audio), {
       status: 200,
@@ -74,6 +80,7 @@ export async function GET(request: Request) {
         'Content-Type': 'audio/mpeg',
         'Cache-Control': 'public, max-age=604800, immutable',
         'X-Audio-Cache': 'MISS',
+        'X-Audio-Voice': resolvedVoice,
       },
     });
   } catch {

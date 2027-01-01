@@ -42,13 +42,22 @@ describe('Azure AI Speech TTS (Taiwan Mandarin default)', () => {
     expect(isAzureSpeechConfigured()).toBe(false);
   });
 
-  it('rejects empty text with 400 and returns 503 when unconfigured', async () => {
+  it('rejects empty text and unsupported voices with 400, returns 503 when unconfigured', async () => {
     const bad = await getTts(new Request('http://localhost/api/v1/audio/tts'));
     expect(bad.status).toBe(400);
 
+    const badVoice = await getTts(
+      new Request(
+        'http://localhost/api/v1/audio/tts?text=%E4%BD%A0%E5%A5%BD&voice=evil-voice'
+      )
+    );
+    expect(badVoice.status).toBe(400);
+
     delete process.env.AZURE_SPEECH_KEY;
     const unconf = await getTts(
-      new Request('http://localhost/api/v1/audio/tts?text=%E4%BD%A0%E5%A5%BD')
+      new Request(
+        'http://localhost/api/v1/audio/tts?text=%E4%BD%A0%E5%A5%BD&voice=zh-TW-YunJheNeural'
+      )
     );
     expect(unconf.status).toBe(503);
   });
