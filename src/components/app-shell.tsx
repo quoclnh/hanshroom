@@ -84,14 +84,14 @@ export function AppShell({
         >
           <Image
             src="/logo.svg"
-            alt="hanshroom"
-            width={40}
-            height={40}
+            alt="HanShroom"
+            width={64}
+            height={64}
             priority
-            className="h-10 w-10 rounded-2xl object-contain shadow-[0_6px_18px_rgba(82,64,212,0.22)]"
+            className="h-16 w-16 shrink-0 object-contain"
           />
-          <span className="text-[18px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)]">
-            hanshroom
+          <span className="text-[20px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)]">
+            HanShroom
           </span>
         </Link>
 
@@ -151,14 +151,14 @@ export function AppShell({
           <Link href="/" className="flex items-center gap-2.5">
             <Image
               src="/logo.svg"
-              alt="hanshroom"
-              width={36}
-              height={36}
+              alt="HanShroom"
+              width={44}
+              height={44}
               priority
-              className="h-9 w-9 rounded-xl object-contain shadow-[0_4px_12px_rgba(82,64,212,0.22)]"
+              className="h-11 w-11 shrink-0 object-contain"
             />
-            <span className="text-[17px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)]">
-              hanshroom
+            <span className="text-[18px] font-extrabold tracking-[-0.025em] text-[var(--text-primary)]">
+              HanShroom
             </span>
           </Link>
           <Link

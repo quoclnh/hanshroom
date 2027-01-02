@@ -249,7 +249,7 @@ export function AudioPlayButton({
       </button>
       <button
         type="button"
-        onClick={() => void play(0.8, false)}
+        onClick={() => void play(0.8)}
         aria-label={slowLabel}
         title={slowLabel}
         className={`press-spring flex ${btnSize} shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-white text-[var(--accent-primary)] shadow-sm transition-colors hover:bg-[var(--pastel-lavender)] dark:bg-white/10`}

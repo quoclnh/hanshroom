@@ -15,7 +15,7 @@ const beVietnamPro = Be_Vietnam_Pro({
 const notoSans = Noto_Sans({
   subsets: ['latin', 'latin-ext'],
   weight: ['400', '500', '600'],
-  variable: '--font-pinyin',
+  variable: '--font-noto-sans',
   display: 'swap',
 });
 
@@ -27,7 +27,7 @@ const notoSansTC = Noto_Sans_TC({
 });
 
 export const metadata: Metadata = {
-  title: 'hanshroom — Taiwan Mandarin Mastery',
+  title: 'HanShroom — Taiwan Mandarin Mastery',
   description:
     'Learn Taiwan Mandarin (Traditional Chinese + Pinyin) with FSRS spaced repetition, four-dimension mastery, and adaptive daily plans.',
   manifest: '/manifest.webmanifest',

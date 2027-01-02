@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "hanshroom",
+    "name": "HanShroom",
     "tagline": "Taiwan Mandarin Mastery & Adaptive Learning"
   },
   "nav": {
@@ -137,7 +137,7 @@
     "finish": "Start Learning"
   },
   "auth": {
-    "signInTitle": "Sign in to hanshroom",
+    "signInTitle": "Sign in to HanShroom",
     "signUpTitle": "Create your account",
     "subtitle": "Save your Taiwan Mandarin progress and keep your review schedule synced across devices.",
     "signInTab": "Sign In",

@@ -48,7 +48,7 @@
 
   /* Font Stacks */
   --font-hanzi: var(--font-noto-tc), "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
-  --font-pinyin: var(--font-pinyin), "Noto Sans", system-ui, -apple-system, sans-serif;
+  --font-pinyin: var(--font-noto-sans), "Noto Sans", system-ui, -apple-system, sans-serif;
   --font-ui: var(--font-be-vietnam), "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
 }
 

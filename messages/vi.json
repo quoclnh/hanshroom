@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "hanshroom",
+    "name": "HanShroom",
     "tagline": "Thành thạo tiếng Trung Đài Loan & Học tập thích ứng"
   },
   "nav": {
@@ -137,7 +137,7 @@
     "finish": "Bắt đầu học"
   },
   "auth": {
-    "signInTitle": "Đăng nhập hanshroom",
+    "signInTitle": "Đăng nhập HanShroom",
     "signUpTitle": "Tạo tài khoản mới",
     "subtitle": "Lưu tiến độ học tiếng Trung Đài Loan và đồng bộ lịch ôn tập trên mọi thiết bị.",
     "signInTab": "Đăng nhập",
